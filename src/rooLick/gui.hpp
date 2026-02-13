@@ -17,7 +17,7 @@ namespace rooLick::gui
             static bool do_noclip = false;
             if (ImGui::Checkbox("NoClip", &do_noclip))
             {
-                trove::get_noclip();
+                trove::noclip.set_value(do_noclip);
             }
 
             static bool do_jumpspeed = false;
