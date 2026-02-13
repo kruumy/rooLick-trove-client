@@ -31,7 +31,7 @@ elseif (CMAKE_SIZEOF_VOID_P EQUAL 8)
     set(LIBMEM_DOWNLOAD_TARGET "x86_64-windows-msvc-shared-md")
 endif()
 find_package(libmem CONFIG REQUIRED)
-target_link_libraries(${PROJECT_NAME}  PRIVATE libmem::libmem user32 psapi ntdll shell32)
+target_link_libraries(${PROJECT_NAME} PRIVATE libmem::libmem user32 psapi ntdll shell32)
 
 # imgui
 add_library(imgui INTERFACE)
