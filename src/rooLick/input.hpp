@@ -7,7 +7,7 @@
 
 #pragma comment(lib, "Xinput.lib")
 
-namespace input
+namespace rooLick::input
 {
     enum class event_type
     {
@@ -111,4 +111,4 @@ namespace input
             b.prev = down;
         }
     }
-} // namespace input
+} // namespace rooLick::input

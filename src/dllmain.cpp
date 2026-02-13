@@ -1,5 +1,6 @@
 
-#include "rooLick_client.hpp"
+#include "rooLick/client.hpp"
+#include <processthreadsapi.h>
 #include <reshade.hpp>
 #include <windows.h>
 
@@ -12,8 +13,13 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID)
         {
             return FALSE;
         }
-        reshade::register_event<reshade::addon_event::init_device>(&rooLick_client::init_device);
-        reshade::register_event<reshade::addon_event::reshade_overlay>(&rooLick_client::reshade_overlay);
+        CreateThread(
+            nullptr, 0,
+            [](LPVOID) -> DWORD {
+                rooLick::client::init();
+                return 0;
+            },
+            nullptr, 0, nullptr);
         break;
     case DLL_PROCESS_DETACH:
         reshade::unregister_addon(hinstDLL);
