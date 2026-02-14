@@ -1,32 +1,59 @@
 #pragma once
-#include "utility/Scan.hpp"
-#include <cstddef>
+#include "patch.hpp"
 #include <libloaderapi.h>
-#include <utility/Module.hpp>
-#include <utility/Patch.hpp>
-#include <utility/Pattern.hpp>
+#include <libmem/libmem.hpp>
+#include <optional>
 
 namespace rooLick::trove
 {
-    // TODO handle scans failing
-    inline Patch noclip(
-        utility::scan(utility::get_executable(), "0F ? F0 05 00 00 0F 28 45 E0 0F 28 65 D0").value_or(0), {0x0F, 0x87},
-        false);
+    inline std::optional<patch> make_patch(const char* signature, std::initializer_list<uint8_t> bytes)
+    {
+        if (auto module = libmem::FindModule(nullptr))
+        {
+            if (auto scan = libmem::SigScan(signature, module->base, module->size))
+            {
+                return patch(*scan, bytes);
+            }
+        }
 
-    inline Patch noclip_correction_bypass(utility::scan(utility::get_executable(), "DC 67 68 C6").value_or(0),
-                                          {0xDC, 0x47}, false);
+        return std::nullopt;
+    }
 
-    inline Patch jump_speed(utility::scan(utility::get_executable(), "0F 28 05 ? ? ? ? ? 29 40 40").value_or(0),
-                            {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, false);
+    inline std::optional<patch>& get_noclip()
+    {
+        static std::optional<patch> cached = make_patch("0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0", {0x0F, 0x87});
+        return cached;
+    }
 
-    inline Patch noclip_camera(utility::scan(utility::get_executable(), "0F 29 01 C7 41 34 00 00 00 00 0F").value_or(0),
-                               {0x90, 0x90, 0x90}, false);
+    inline std::optional<patch>& get_bypass()
+    {
+        static std::optional<patch> cached = make_patch("DC 67 68 C6", {0xDC, 0x47});
+        return cached;
+    }
 
-    inline Patch glider_never_down(
-        utility::scan(utility::get_executable(), "D8 0D ? ? ? ? D9 EE D9 C9 DB F1 DD D9").value_or(0),
-        {0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, false);
+    inline std::optional<patch>& get_jump_speed()
+    {
+        static std::optional<patch> cached =
+            make_patch("0F 28 05 ?? ?? ?? ?? ?? 29 40 40", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90});
+        return cached;
+    }
 
-    inline Patch anti_knockback(utility::scan(utility::get_executable(), "0F 58 08 0F 2E").value_or(0),
-                                {0x90, 0x90, 0x90}, false);
+    inline std::optional<patch>& get_noclip_camera()
+    {
+        static std::optional<patch> cached = make_patch("0F 29 01 C7 41 34 00 00 00 00 0F", {0x90, 0x90, 0x90});
+        return cached;
+    }
 
+    inline std::optional<patch>& get_infinite_flight()
+    {
+        static std::optional<patch> cached =
+            make_patch("D8 0D ?? ?? ?? ?? D9 EE D9 C9 DB F1 DD D9", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90});
+        return cached;
+    }
+
+    inline std::optional<patch>& get_anti_knockback()
+    {
+        static std::optional<patch> cached = make_patch("0F 58 08 0F 2E", {0x90, 0x90, 0x90});
+        return cached;
+    }
 } // namespace rooLick::trove

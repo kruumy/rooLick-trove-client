@@ -18,30 +18,14 @@ namespace rooLick::gui
             static bool do_noclip = false;
             if (ImGui::Checkbox("NoClip", &do_noclip))
             {
-                if (!trove::noclip.toggle(do_noclip))
+                if (auto& patch = trove::get_noclip())
+                {
+                    patch->enable();
+                }
+                else
                 {
                     log::error("Failed setting noclip to {}", do_noclip);
                     do_noclip = !do_noclip;
-                }
-            }
-
-            static bool do_bypass = false;
-            if (ImGui::Checkbox("Bypass", &do_bypass))
-            {
-                if (!trove::noclip_correction_bypass.toggle(do_bypass))
-                {
-                    log::error("Failed setting noclip_correction_bypass to {}", do_bypass);
-                    do_bypass = !do_bypass;
-                }
-            }
-
-            static bool do_jumpspeed = false;
-            if (ImGui::Checkbox("Jump Speed", &do_jumpspeed))
-            {
-                if (!trove::jump_speed.toggle(do_jumpspeed))
-                {
-                    log::error("Failed setting jump_speed to {}", do_jumpspeed);
-                    do_jumpspeed = !do_jumpspeed;
                 }
             }
         }
