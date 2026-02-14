@@ -2,8 +2,8 @@
 #include "gui.hpp"
 #include "input.hpp"
 #include "log.hpp"
+#include <consoleapi.h>
 #include <imgui.h>
-#include <libmem/libmem.hpp>
 #include <reshade.hpp>
 
 namespace rooLick::client
