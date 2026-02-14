@@ -83,13 +83,8 @@ namespace rooLick::trove
         return cached;
     }
 
-    inline void movement_modifer_hook(SafetyHookContext& ctx)
-    {
-        float new_val = 100.0f;
-        std::memcpy(reinterpret_cast<void*>(ctx.ebp - 4), &new_val, sizeof(float));
-    }
-
-    inline std::optional<safetyhook::MidHook>& get_movement_modifier()
+    inline float movement_speed_override = 4.0f;
+    inline std::optional<safetyhook::MidHook>& get_movement_speed_hook()
     {
         static std::optional<safetyhook::MidHook> cached;
 
@@ -102,8 +97,12 @@ namespace rooLick::trove
             if (result.has_result())
             {
                 uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x9;
-                auto hook = safetyhook::MidHook::create(reinterpret_cast<void*>(offseted_result), movement_modifer_hook,
-                                                        safetyhook::MidHook::Flags::StartDisabled);
+                auto hook = safetyhook::MidHook::create(
+                    reinterpret_cast<void*>(offseted_result),
+                    [](SafetyHookContext& ctx) {
+                        std::memcpy(reinterpret_cast<void*>(ctx.ebp - 4), &movement_speed_override, sizeof(float));
+                    },
+                    safetyhook::MidHook::Flags::StartDisabled);
                 if (hook.has_value())
                 {
                     cached.emplace(std::move(hook.value()));

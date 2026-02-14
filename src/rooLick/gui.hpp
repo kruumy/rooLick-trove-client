@@ -28,18 +28,18 @@ namespace rooLick::gui
                 }
             }
 
-            if (ImGui::Button("movement"))
+            static bool movespeed_overide = false;
+            if (ImGui::Checkbox("Movement Speed Override", &movespeed_overide))
             {
-                auto& movement = trove::get_movement_modifier();
-                if (!movement.has_value())
+                std::optional<safetyhook::MidHook>& hook = trove::get_movement_speed_hook();
+                if (!hook || !(movespeed_overide ? hook->enable() : hook->disable()))
                 {
-                    log::error("no move");
-                }
-                else
-                {
-                    movement->enable();
+                    log::error("Failed setting movespeed_overide to {}", movespeed_overide);
+                    movespeed_overide = !movespeed_overide;
                 }
             }
+            ImGui::SameLine();
+            ImGui::SliderFloat("##NewMovementSpeed", &trove::movement_speed_override, 0, 50);
         }
         ImGui::End();
         ImGui::PopID();
