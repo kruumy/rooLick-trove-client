@@ -1,20 +1,25 @@
 #pragma once
+#include "libhat/process.hpp"
 #include "patch.hpp"
+#include "safetyhook/mid_hook.hpp"
+#include <cstdint>
+#include <libhat.hpp>
+#include <libhat/scanner.hpp>
 #include <libloaderapi.h>
-#include <libmem/libmem.hpp>
 #include <optional>
+#include <safetyhook.hpp>
+#include <synchapi.h>
 
 namespace rooLick::trove
 {
-    inline void make_patch(const char* signature, const std::initializer_list<uint8_t> bytes,
-                           std::optional<patch>& cache)
+    template <hat::fixed_string signature>
+    inline void make_patch(const std::initializer_list<uint8_t> bytes, std::optional<patch>& cache)
     {
-        if (auto module = libmem::FindModule(libmem::GetProcess()->name.c_str()))
+        hat::scan_result result =
+            hat::find_pattern(hat::compile_signature<signature>(), ".text", hat::process::get_process_module());
+        if (result.has_result())
         {
-            if (auto scan = libmem::SigScan(signature, module->base, module->size))
-            {
-                cache.emplace(*scan, bytes);
-            }
+            cache.emplace(reinterpret_cast<uintptr_t>(result.get()), bytes);
         }
     }
 
@@ -23,7 +28,7 @@ namespace rooLick::trove
         static std::optional<patch> cached;
         if (!cached.has_value())
         {
-            make_patch("0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0", {0x0F, 0x87}, cached);
+            make_patch<"0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0">({0x0F, 0x87}, cached);
         }
         return cached;
     }
@@ -33,7 +38,7 @@ namespace rooLick::trove
         static std::optional<patch> cached;
         if (!cached.has_value())
         {
-            make_patch("DC 67 68 C6", {0xDC, 0x47}, cached);
+            make_patch<"DC 67 68 C6">({0xDC, 0x47}, cached);
         }
         return cached;
     }
@@ -43,7 +48,7 @@ namespace rooLick::trove
         static std::optional<patch> cached;
         if (!cached.has_value())
         {
-            make_patch("0F 28 05 ?? ?? ?? ?? ?? 29 40 40", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, cached);
+            make_patch<"0F 28 05 ?? ?? ?? ?? ?? 29 40 40">({0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, cached);
         }
         return cached;
     }
@@ -53,7 +58,7 @@ namespace rooLick::trove
         static std::optional<patch> cached;
         if (!cached.has_value())
         {
-            make_patch("0F 29 01 C7 41 34 00 00 00 00 0F", {0x90, 0x90, 0x90}, cached);
+            make_patch<"0F 29 01 C7 41 34 00 00 00 00 0F">({0x90, 0x90, 0x90}, cached);
         }
         return cached;
     }
@@ -63,7 +68,7 @@ namespace rooLick::trove
         static std::optional<patch> cached;
         if (!cached.has_value())
         {
-            make_patch("D8 0D ?? ?? ?? ?? D9 EE D9 C9 DB F1 DD D9", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, cached);
+            make_patch<"D8 0D ?? ?? ?? ?? D9 EE D9 C9 DB F1 DD D9">({0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, cached);
         }
         return cached;
     }
@@ -73,8 +78,40 @@ namespace rooLick::trove
         static std::optional<patch> cached;
         if (!cached.has_value())
         {
-            make_patch("0F 58 08 0F 2E", {0x90, 0x90, 0x90}, cached);
+            make_patch<"0F 58 08 0F 2E">({0x90, 0x90, 0x90}, cached);
         }
         return cached;
     }
+
+    inline void movement_modifer_hook(SafetyHookContext& ctx)
+    {
+        float new_val = 100.0f;
+        std::memcpy(reinterpret_cast<void*>(ctx.ebp - 4), &new_val, sizeof(float));
+    }
+
+    inline std::optional<safetyhook::MidHook>& get_movement_modifier()
+    {
+        static std::optional<safetyhook::MidHook> cached;
+
+        if (!cached.has_value())
+        {
+            hat::scan_result result = hat::find_pattern(
+                hat::compile_signature<
+                    "D8 0D ?? ?? ?? ?? D9 5D FC 74 ?? F3 0F 10 86 ?? ?? ?? ?? F3 0F 59 45 FC F3 0F 11 45 FC">(),
+                ".text", hat::process::get_process_module());
+            if (result.has_result())
+            {
+                uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x9;
+                auto hook = safetyhook::MidHook::create(reinterpret_cast<void*>(offseted_result), movement_modifer_hook,
+                                                        safetyhook::MidHook::Flags::StartDisabled);
+                if (hook.has_value())
+                {
+                    cached.emplace(std::move(hook.value()));
+                }
+            }
+        }
+
+        return cached;
+    }
+
 } // namespace rooLick::trove

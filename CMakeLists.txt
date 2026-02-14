@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 project(rooLick-Trove-Client LANGUAGES CXX)
 
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
@@ -20,18 +20,24 @@ endif()
 
 include(FetchContent)
 
-# libmem
-FetchContent_Declare(libmem-config URL "https://raw.githubusercontent.com/rdbo/libmem/config-v1/libmem-config.cmake" DOWNLOAD_NO_EXTRACT TRUE)
-FetchContent_MakeAvailable(libmem-config)
-set(CMAKE_PREFIX_PATH "${libmem-config_SOURCE_DIR}" "${CMAKE_PREFIX_PATH}")
-set(LIBMEM_DOWNLOAD_VERSION "5.1.5")
-if (CMAKE_SIZEOF_VOID_P EQUAL 4)
-    set(LIBMEM_DOWNLOAD_TARGET "i686-windows-msvc-static-md")
-elseif (CMAKE_SIZEOF_VOID_P EQUAL 8)
-    set(LIBMEM_DOWNLOAD_TARGET "x86_64-windows-msvc-shared-md")
-endif()
-find_package(libmem CONFIG REQUIRED)
-target_link_libraries(${PROJECT_NAME}  PRIVATE libmem::libmem user32 psapi ntdll shell32)
+# Safetyhook
+set(SAFETYHOOK_FETCH_ZYDIS ON)
+FetchContent_Declare(
+    safetyhook
+    GIT_REPOSITORY "https://github.com/cursey/safetyhook.git"
+    GIT_TAG "origin/main"
+)
+FetchContent_MakeAvailable(safetyhook)
+target_link_libraries(${PROJECT_NAME} PRIVATE safetyhook)
+
+# libhat
+FetchContent_Declare(
+  libhat
+  GIT_REPOSITORY https://github.com/BasedInc/libhat.git
+  GIT_TAG master
+)
+FetchContent_MakeAvailable(libhat)
+target_link_libraries(${PROJECT_NAME} PRIVATE libhat::libhat)
 
 # imgui
 add_library(imgui INTERFACE)

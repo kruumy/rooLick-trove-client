@@ -1,8 +1,10 @@
 #pragma once
-#include "libmem/libmem.hpp"
+#include "libhat/memory.hpp"
+#include "libhat/memory_protector.hpp"
 #include <Windows.h>
 #include <cstdint>
-#include <optional>
+#include <cstring>
+#include <libhat.hpp>
 #include <vector>
 
 namespace rooLick
@@ -10,7 +12,7 @@ namespace rooLick
     class patch
     {
       public:
-        explicit patch(libmem::Address address, const std::initializer_list<uint8_t> bytes)
+        explicit patch(uintptr_t address, const std::initializer_list<uint8_t> bytes)
             : address(address), patch_bytes(bytes)
         {
         }
@@ -25,7 +27,7 @@ namespace rooLick
             if (original_bytes.empty())
             {
                 original_bytes.resize(patch_bytes.size());
-                if (!libmem::ReadMemory(address, original_bytes.data(), original_bytes.size()))
+                if (!memcpy(original_bytes.data(), reinterpret_cast<void*>(address), original_bytes.size()))
                 {
                     return false;
                 }
@@ -49,25 +51,18 @@ namespace rooLick
         }
 
       private:
-        libmem::Address address = 0x0;
+        uintptr_t address = 0x0;
         std::vector<uint8_t> patch_bytes;
         std::vector<uint8_t> original_bytes;
 
         static bool write_to_protected(uintptr_t address, std::vector<uint8_t>& bytes)
         {
-            auto oldProtection = libmem::ProtMemory(address, bytes.size(), libmem::Prot::XRW);
-            if (!oldProtection)
+            hat::memory_protector prot(address, bytes.size(),
+                                       hat::protection::Execute | hat::protection::Read | hat::protection::Write);
+            if (!memcpy(reinterpret_cast<void*>(address), bytes.data(), bytes.size()))
             {
                 return false;
             }
-
-            if (!libmem::WriteMemory(address, bytes.data(), bytes.size()))
-            {
-                return false;
-            }
-            FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<LPCVOID>(address), bytes.size());
-            libmem::ProtMemory(address, bytes.size(), oldProtection.value());
-
             return true;
         }
     };

@@ -27,6 +27,19 @@ namespace rooLick::gui
                     do_noclip = !do_noclip;
                 }
             }
+
+            if (ImGui::Button("movement"))
+            {
+                auto& movement = trove::get_movement_modifier();
+                if (!movement.has_value())
+                {
+                    log::error("no move");
+                }
+                else
+                {
+                    movement->enable();
+                }
+            }
         }
         ImGui::End();
         ImGui::PopID();
