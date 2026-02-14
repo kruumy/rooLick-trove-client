@@ -1,28 +1,67 @@
 #pragma once
-#include "gui.hpp"
 #include "input.hpp"
-#include "log.hpp"
+#include "trove.hpp"
+#include <Xinput.h>
 #include <consoleapi.h>
 #include <imgui.h>
+#include <minwindef.h>
 #include <reshade.hpp>
 
 namespace rooLick::client
 {
     inline void init()
     {
-        input::keyboard.emplace_back<input::binding<int>>(
-            {VK_RSHIFT, []() { gui::menu_open = !gui::menu_open; }, input::event_type::on_pressed});
+        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_DPAD_UP,
+                                                     []() {
+                                                         trove::get_anti_knockback()->toggle();
+                                                         trove::get_bypass()->toggle();
+                                                         trove::get_infinite_flight()->toggle();
+                                                         trove::get_jump_speed()->toggle();
+                                                         trove::get_noclip_camera()->toggle();
+                                                     },
+                                                     input::event_type::on_pressed});
+
+        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
+                                                     []() {
+                                                         if (trove::get_jump_speed()->get_state())
+                                                         {
+                                                             trove::movement_speed_override = 25.0f;
+                                                             trove::get_movement_speed_hook()->enable();
+                                                             trove::get_noclip()->enable();
+                                                         }
+                                                     },
+                                                     input::event_type::on_pressed});
+        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
+                                                     []() {
+                                                         trove::get_movement_speed_hook()->disable();
+                                                         trove::get_noclip()->disable();
+                                                     },
+                                                     input::event_type::on_released});
+
+        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_X,
+                                                     []() {
+                                                         if (trove::get_jump_speed()->get_state())
+                                                         {
+                                                             trove::movement_speed_override = 25.0f;
+                                                             trove::get_movement_speed_hook()->enable();
+                                                         }
+                                                     },
+                                                     input::event_type::on_pressed});
+        input::gamepad.emplace_back<input::binding>(
+            {XINPUT_GAMEPAD_X, []() { trove::get_movement_speed_hook()->disable(); }, input::event_type::on_released});
+
         reshade::register_event<reshade::addon_event::reshade_overlay>([](reshade::api::effect_runtime* runtime) {
-            input::poll_keyboard();
-            input::poll_mouse();
+            // input::poll_keyboard();
+            // input::poll_mouse();
             input::poll_gamepad();
         });
-        log::info("Binds loaded!");
+        reshade::log::message(reshade::log::level::debug, "Binds loaded!");
 
+        /*
         reshade::register_event<reshade::addon_event::reshade_overlay>(
             [](reshade::api::effect_runtime* runtime) { gui::draw(); });
-
-        log::info("Initialization done!");
+            */
+        reshade::log::message(reshade::log::level::debug, "Initialization done!");
     }
 
 } // namespace rooLick::client

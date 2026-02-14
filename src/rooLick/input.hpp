@@ -2,12 +2,11 @@
 #include <Windows.h>
 #include <Xinput.h>
 #include <functional>
-#include <type_traits>
 #include <vector>
 
 #pragma comment(lib, "Xinput.lib")
 
-namespace rooLick::input
+namespace rooLick::input // TODO remove std::fuction overhead and make work only when with main window in focus
 {
     enum class event_type
     {
@@ -16,19 +15,17 @@ namespace rooLick::input
         while_down
     };
 
-    template <typename T>
-        requires std::is_integral_v<T>
     struct binding
     {
-        T key{};
+        int key{};
         std::function<void()> fn{};
         event_type type{};
         bool prev = false;
     };
 
-    inline std::vector<binding<int>> keyboard;
-    inline std::vector<binding<int>> mouse;
-    inline std::vector<binding<WORD>> gamepad;
+    inline std::vector<binding> keyboard;
+    inline std::vector<binding> mouse;
+    inline std::vector<binding> gamepad;
 
     inline void poll_keyboard()
     {

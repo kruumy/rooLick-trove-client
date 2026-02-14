@@ -27,10 +27,7 @@ namespace rooLick
             if (original_bytes.empty())
             {
                 original_bytes.resize(patch_bytes.size());
-                if (!memcpy(original_bytes.data(), reinterpret_cast<void*>(address), original_bytes.size()))
-                {
-                    return false;
-                }
+                memcpy(original_bytes.data(), reinterpret_cast<void*>(address), original_bytes.size());
             }
 
             return write_to_protected(address, patch_bytes);
@@ -45,9 +42,21 @@ namespace rooLick
             return write_to_protected(address, original_bytes);
         }
 
+        inline bool get_state() const
+        {
+            if (original_bytes.empty())
+                return false;
+            return std::memcmp(reinterpret_cast<const void*>(address), patch_bytes.data(), patch_bytes.size()) == 0;
+        }
+
         inline bool set_state(bool state)
         {
             return state ? enable() : disable();
+        }
+
+        inline bool toggle()
+        {
+            return set_state(!get_state());
         }
 
       private:
