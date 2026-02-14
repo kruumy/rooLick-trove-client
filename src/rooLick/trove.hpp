@@ -28,37 +28,53 @@ namespace rooLick::trove
         return cached;
     }
 
-    /*
     inline std::optional<patch>& get_bypass()
     {
-        static std::optional<patch> cached = make_patch("DC 67 68 C6", {0xDC, 0x47});
+        static std::optional<patch> cached;
+        if (!cached.has_value())
+        {
+            make_patch("DC 67 68 C6", {0xDC, 0x47}, cached);
+        }
         return cached;
     }
 
     inline std::optional<patch>& get_jump_speed()
     {
-        static std::optional<patch> cached =
-            make_patch("0F 28 05 ?? ?? ?? ?? ?? 29 40 40", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90});
+        static std::optional<patch> cached;
+        if (!cached.has_value())
+        {
+            make_patch("0F 28 05 ?? ?? ?? ?? ?? 29 40 40", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, cached);
+        }
         return cached;
     }
 
     inline std::optional<patch>& get_noclip_camera()
     {
-        static std::optional<patch> cached = make_patch("0F 29 01 C7 41 34 00 00 00 00 0F", {0x90, 0x90, 0x90});
+        static std::optional<patch> cached;
+        if (!cached.has_value())
+        {
+            make_patch("0F 29 01 C7 41 34 00 00 00 00 0F", {0x90, 0x90, 0x90}, cached);
+        }
         return cached;
     }
 
     inline std::optional<patch>& get_infinite_flight()
     {
-        static std::optional<patch> cached =
-            make_patch("D8 0D ?? ?? ?? ?? D9 EE D9 C9 DB F1 DD D9", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90});
+        static std::optional<patch> cached;
+        if (!cached.has_value())
+        {
+            make_patch("D8 0D ?? ?? ?? ?? D9 EE D9 C9 DB F1 DD D9", {0x90, 0x90, 0x90, 0x90, 0x90, 0x90}, cached);
+        }
         return cached;
     }
 
     inline std::optional<patch>& get_anti_knockback()
     {
-        static std::optional<patch> cached = make_patch("0F 58 08 0F 2E", {0x90, 0x90, 0x90});
+        static std::optional<patch> cached;
+        if (!cached.has_value())
+        {
+            make_patch("0F 58 08 0F 2E", {0x90, 0x90, 0x90}, cached);
+        }
         return cached;
     }
-    */
 } // namespace rooLick::trove
