@@ -1,7 +1,9 @@
 #pragma once
 #include "log.hpp"
+#include "patch.hpp"
 #include "trove.hpp"
 #include <imgui.h>
+#include <optional>
 #include <reshade.hpp>
 
 namespace rooLick::gui
@@ -18,11 +20,8 @@ namespace rooLick::gui
             static bool do_noclip = false;
             if (ImGui::Checkbox("NoClip", &do_noclip))
             {
-                if (auto& patch = trove::get_noclip())
-                {
-                    patch->enable();
-                }
-                else
+                auto& patch = trove::get_noclip();
+                if (!patch || !patch->set_state(do_noclip))
                 {
                     log::error("Failed setting noclip to {}", do_noclip);
                     do_noclip = !do_noclip;

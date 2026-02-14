@@ -6,25 +6,29 @@
 
 namespace rooLick::trove
 {
-    inline std::optional<patch> make_patch(const char* signature, std::initializer_list<uint8_t> bytes)
+    inline void make_patch(const char* signature, const std::initializer_list<uint8_t> bytes,
+                           std::optional<patch>& cache)
     {
-        if (auto module = libmem::FindModule(nullptr))
+        if (auto module = libmem::FindModule(libmem::GetProcess()->name.c_str()))
         {
             if (auto scan = libmem::SigScan(signature, module->base, module->size))
             {
-                return patch(*scan, bytes);
+                cache.emplace(*scan, bytes);
             }
         }
-
-        return std::nullopt;
     }
 
     inline std::optional<patch>& get_noclip()
     {
-        static std::optional<patch> cached = make_patch("0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0", {0x0F, 0x87});
+        static std::optional<patch> cached;
+        if (!cached.has_value())
+        {
+            make_patch("0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0", {0x0F, 0x87}, cached);
+        }
         return cached;
     }
 
+    /*
     inline std::optional<patch>& get_bypass()
     {
         static std::optional<patch> cached = make_patch("DC 67 68 C6", {0xDC, 0x47});
@@ -56,4 +60,5 @@ namespace rooLick::trove
         static std::optional<patch> cached = make_patch("0F 58 08 0F 2E", {0x90, 0x90, 0x90});
         return cached;
     }
+    */
 } // namespace rooLick::trove
