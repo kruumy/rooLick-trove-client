@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <libmem/libmem.hpp>
+#include <optional>
 
 namespace rooLick
 {
@@ -24,7 +25,8 @@ namespace rooLick
             }
             std::array<uint8_t, N> bytes_to_write = v ? enabled_bytes : disabled_bytes;
 
-            auto old_protection = libmem::ProtMemory(addr, bytes_to_write.size(), libmem::Prot::XRW);
+            std::optional<libmem::Prot> old_protection =
+                libmem::ProtMemory(addr, bytes_to_write.size(), libmem::Prot::XRW);
             if (!old_protection)
             {
                 return false;
@@ -38,25 +40,40 @@ namespace rooLick
             return true;
         }
 
-        bool get_value() const
+        std::optional<bool> get_value() const
         {
-            // TODO, make safe
             uintptr_t addr = get_address();
+            if (!addr)
+            {
+                return std::nullopt;
+            }
             std::array<std::uint8_t, N> buffer{};
 
-            auto old_protection = libmem::ProtMemory(addr, buffer.size(), libmem::Prot::XRW);
-            libmem::ReadMemory(addr, buffer.data(), buffer.size());
+            std::optional<libmem::Prot> old_protection = libmem::ProtMemory(addr, buffer.size(), libmem::Prot::XRW);
+            if (!old_protection)
+            {
+                return std::nullopt;
+            }
+            if (libmem::ReadMemory(addr, buffer.data(), buffer.size()) < buffer.size())
+            {
+                return std::nullopt;
+            }
             libmem::ProtMemory(addr, buffer.size(), old_protection.value());
 
             return buffer == enabled_bytes;
         }
 
-        uintptr_t get_address() const
+        uintptr_t get_address()
         {
-            return address_getter();
+            if (!cached_address)
+            {
+                cached_address = address_getter();
+            }
+            return cached_address;
         }
 
       private:
+        uintptr_t cached_address = 0x0;
         uintptr_t (*address_getter)();
         const std::array<std::uint8_t, N> enabled_bytes;
         const std::array<std::uint8_t, N> disabled_bytes;

@@ -1,4 +1,5 @@
 #pragma once
+#include "log.hpp"
 #include "trove.hpp"
 #include <imgui.h>
 #include <reshade.hpp>
@@ -17,7 +18,19 @@ namespace rooLick::gui
             static bool do_noclip = false;
             if (ImGui::Checkbox("NoClip", &do_noclip))
             {
-                trove::noclip.set_value(do_noclip);
+                if (!trove::noclip.set_value(do_noclip))
+                {
+                    log::error("Failed setting noclip to {}", do_noclip);
+                }
+            }
+
+            static bool do_bypass = false;
+            if (ImGui::Checkbox("Bypass", &do_bypass))
+            {
+                if (!trove::noclip_correction_bypass.set_value(do_bypass))
+                {
+                    log::error("Failed setting noclip_correction_bypass to {}", do_bypass);
+                }
             }
 
             static bool do_jumpspeed = false;

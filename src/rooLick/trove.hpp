@@ -20,4 +20,7 @@ namespace rooLick::trove
         []() -> uintptr_t { return sig_scan_main_module("0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0"); }, {0x0F, 0x87},
         {0x0F, 0x84});
 
+    inline boolean_memcpy<2> noclip_correction_bypass = boolean_memcpy<2>(
+        []() -> uintptr_t { return sig_scan_main_module("DC 67 68 C6"); }, {0xDC, 0x47}, {0xDC, 0x67});
+
 } // namespace rooLick::trove
