@@ -10,9 +10,8 @@ namespace rooLick
     template <std::size_t N> class boolean_memcpy
     {
       public:
-        explicit boolean_memcpy(uintptr_t (*address_getter)(), const std::array<std::uint8_t, N>& enabled_bytes,
-                                const std::array<std::uint8_t, N>& disabled_bytes)
-            : address_getter(address_getter), enabled_bytes(enabled_bytes), disabled_bytes(disabled_bytes)
+        explicit boolean_memcpy(uintptr_t (*address_getter)(), const std::array<std::uint8_t, N>& enabled_bytes)
+            : address_getter(address_getter), enabled_bytes(enabled_bytes)
         {
         }
 
@@ -23,7 +22,13 @@ namespace rooLick
             {
                 return false;
             }
-            std::array<uint8_t, N> bytes_to_write = v ? enabled_bytes : disabled_bytes;
+
+            if (!disabled_bytes.has_value() && !init_disabled_bytes())
+            {
+                return false;
+            }
+
+            std::array<uint8_t, N> bytes_to_write = v ? enabled_bytes : disabled_bytes.value();
 
             std::optional<libmem::Prot> old_protection =
                 libmem::ProtMemory(addr, bytes_to_write.size(), libmem::Prot::XRW);
@@ -31,6 +36,7 @@ namespace rooLick
             {
                 return false;
             }
+
             if (libmem::WriteMemory(addr, bytes_to_write.data(), bytes_to_write.size()) < bytes_to_write.size())
             {
                 return false;
@@ -48,7 +54,6 @@ namespace rooLick
                 return std::nullopt;
             }
             std::array<std::uint8_t, N> buffer{};
-
             std::optional<libmem::Prot> old_protection = libmem::ProtMemory(addr, buffer.size(), libmem::Prot::XRW);
             if (!old_protection)
             {
@@ -76,6 +81,24 @@ namespace rooLick
         uintptr_t cached_address = 0x0;
         uintptr_t (*address_getter)();
         const std::array<std::uint8_t, N> enabled_bytes;
-        const std::array<std::uint8_t, N> disabled_bytes;
+        std::optional<std::array<std::uint8_t, N>> disabled_bytes;
+
+        bool init_disabled_bytes()
+        {
+            std::array<std::uint8_t, N> buffer{};
+
+            std::optional<libmem::Prot> old_protection =
+                libmem::ProtMemory(get_address(), buffer.size(), libmem::Prot::XRW);
+            if (!old_protection)
+                return false;
+
+            if (libmem::ReadMemory(get_address(), buffer.data(), buffer.size()) < buffer.size())
+                return false;
+
+            libmem::ProtMemory(get_address(), buffer.size(), old_protection.value());
+
+            disabled_bytes.emplace(buffer);
+            return true;
+        }
     };
 } // namespace rooLick
