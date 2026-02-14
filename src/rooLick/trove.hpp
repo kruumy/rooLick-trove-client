@@ -26,4 +26,14 @@ namespace rooLick::trove
         []() -> uintptr_t { return sig_scan_main_module("0F 28 05 ?? ?? ?? ?? ?? 29 40 40"); },
         {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90});
 
+    inline boolean_memcpy<3> noclip_camera(
+        []() -> uintptr_t { return sig_scan_main_module("0F 29 01 C7 41 34 00 00 00 00 0F"); }, {0x90, 0x90, 0x90});
+
+    inline boolean_memcpy<6> glider_never_down(
+        []() -> uintptr_t { return sig_scan_main_module("D8 0D ?? ?? ?? ?? D9 EE D9 C9 DB F1 DD D9"); },
+        {0x90, 0x90, 0x90, 0x90, 0x90, 0x90});
+
+    inline boolean_memcpy<3> anti_knockback([]() -> uintptr_t { return sig_scan_main_module("0F 58 08 0F 2E"); },
+                                            {0x90, 0x90, 0x90});
+
 } // namespace rooLick::trove
