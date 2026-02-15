@@ -28,9 +28,8 @@ namespace rooLick
         std::optional<entity> get_entity(int i)
         {
             if (!node_info || !node_info->ENTITY_BASE)
-            {
                 return std::nullopt;
-            }
+
             uintptr_t result_addr = node_info->ENTITY_BASE + (i * node_info->ENTITY_STEP);
         }
     };
