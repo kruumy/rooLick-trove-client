@@ -139,7 +139,7 @@ namespace rooLick::trove
             if (result.has_result())
             {
                 uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x14;
-                void* player_addr = deep_pointer<void>::get_address(reinterpret_cast<void*>(offseted_result), {0x0});
+                void* player_addr = deep_pointer<void>::get_address(offseted_result, {0x0});
 
                 if (player_addr)
                 {
@@ -164,7 +164,7 @@ namespace rooLick::trove
             if (result.has_result())
             {
                 uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x0A;
-                void* world_addr = deep_pointer<void>::get_address(reinterpret_cast<void*>(offseted_result), {0x0});
+                void* world_addr = deep_pointer<void>::get_address(offseted_result, {0x0});
 
                 if (world_addr)
                 {

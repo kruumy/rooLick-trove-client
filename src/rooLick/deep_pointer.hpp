@@ -13,44 +13,44 @@ namespace rooLick
         {
         }
 
-        static T* get_address(void* base, const std::vector<uintptr_t>& offsets)
+        static T* get_address(uintptr_t addr, const std::vector<uintptr_t>& offsets)
         {
-            if (offsets.empty())
-                return static_cast<T*>(base);
-
-            uint8_t* address = static_cast<uint8_t*>(base);
-            for (size_t i = 0; i < offsets.size(); ++i)
+            if (!addr)
+                return nullptr;
+            for (const auto& offset : offsets)
             {
-                address = *reinterpret_cast<uint8_t**>(address);
-                if (!address)
+                if (addr == 0)
                     return nullptr;
-                address += offsets[i];
+                uintptr_t pointed_to = *reinterpret_cast<uintptr_t*>(addr);
+                if (pointed_to == 0)
+                    return nullptr;
+                addr = pointed_to + offset;
             }
-            return reinterpret_cast<T*>(address);
+            return reinterpret_cast<T*>(addr);
         }
 
         T* operator->()
         {
-            return get_address(reinterpret_cast<void*>(base), offsets);
+            return get_address(base, offsets);
         }
 
         operator bool() const
         {
-            return get_address(reinterpret_cast<void*>(base), offsets) != nullptr;
+            return get_address(base, offsets) != nullptr;
         }
 
         bool operator==(const T* other)
         {
-            return get_address(reinterpret_cast<void*>(base), offsets) == other;
+            return get_address(base, offsets) == other;
         }
 
         bool operator!=(const T* other)
         {
-            return get_address(reinterpret_cast<void*>(base), offsets) != other;
+            return get_address(base, offsets) != other;
         }
         T* get() const
         {
-            return get_address(reinterpret_cast<void*>(base), offsets);
+            return get_address(base, offsets);
         }
 
       private:
