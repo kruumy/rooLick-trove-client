@@ -68,10 +68,23 @@ namespace rooLick::client
         });
         reshade::log::message(reshade::log::level::debug, "Binds loaded!");
 
-        /*
-        reshade::register_event<reshade::addon_event::reshade_overlay>(
-            [](reshade::api::effect_runtime* runtime) { gui::draw(); });
-            */
+        reshade::register_overlay("OSD", [](reshade::api::effect_runtime* runtime) {
+            if (trove::get_player().has_value())
+            {
+                ImGui::Text("Player* = 0x%X", trove::get_player()->address);
+                if (trove::get_player()->velocity)
+                {
+                    ImGui::Text("Player->velocity = {%f, %f, %f}", trove::get_player()->velocity->x,
+                                trove::get_player()->velocity->y, trove::get_player()->velocity->z);
+                }
+                if (trove::get_player()->position)
+                {
+                    ImGui::Text("Player->position = {%f, %f, %f}", trove::get_player()->position->x,
+                                trove::get_player()->position->y, trove::get_player()->position->z);
+                }
+            }
+        });
+
         reshade::log::message(reshade::log::level::debug, "Initialization done!");
     }
 
