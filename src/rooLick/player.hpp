@@ -1,16 +1,15 @@
 #pragma once
 
 #include "deep_pointer.hpp"
-#include <cstdint>
+#include "external_object.hpp"
 #include <glm/vec3.hpp>
 
 namespace rooLick
 {
-    class player
+    class player : public external_object
     {
       public:
-        uintptr_t address;
-        explicit player(uintptr_t address) : address(address)
+        explicit player(uintptr_t address) : external_object(address)
         {
         }
 
