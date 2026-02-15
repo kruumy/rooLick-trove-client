@@ -4,6 +4,7 @@
 #include "patch.hpp"
 #include "player.hpp"
 #include "safetyhook/mid_hook.hpp"
+#include "world.hpp"
 #include <cstdint>
 #include <libhat.hpp>
 #include <libhat/scanner.hpp>
@@ -137,6 +138,30 @@ namespace rooLick::trove
             }
         }
 
+        return cached;
+    }
+
+    inline std::optional<world>& get_world()
+    {
+        static std::optional<world> cached;
+        if (!cached.has_value())
+        {
+            hat::scan_result result = hat::find_pattern(
+                hat::compile_signature<
+                    "55 8B EC 83 7D 08 04 75 10 A1 ?? ?? ?? ?? 85 C0 74 07 C6 80 59 01 00 00 01 5D C2 04 00">(),
+                ".text", hat::process::get_process_module());
+
+            if (result.has_result())
+            {
+                uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x0A;
+                void* world_addr = deep_pointer<void>::get_address(reinterpret_cast<void*>(offseted_result), {0x0});
+
+                if (world_addr)
+                {
+                    cached.emplace(reinterpret_cast<uintptr_t>(world_addr));
+                }
+            }
+        }
         return cached;
     }
 

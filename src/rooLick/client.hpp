@@ -3,6 +3,7 @@
 #include "trove.hpp"
 #include <Xinput.h>
 #include <consoleapi.h>
+#include <cstdint>
 #include <imgui.h>
 #include <minwindef.h>
 #include <reshade.hpp>
@@ -71,7 +72,8 @@ namespace rooLick::client
         reshade::register_overlay("OSD", [](reshade::api::effect_runtime* runtime) {
             if (trove::get_player().has_value())
             {
-                ImGui::Text("Player* = 0x%X", trove::get_player()->address);
+                ImGui::Text("Player* = 0x%X -> 0x%X", trove::get_player()->address,
+                            *reinterpret_cast<uintptr_t*>(trove::get_player()->address));
                 if (trove::get_player()->velocity)
                 {
                     ImGui::Text("Player->velocity = {%f, %f, %f}", trove::get_player()->velocity->x,
@@ -82,6 +84,11 @@ namespace rooLick::client
                     ImGui::Text("Player->position = {%f, %f, %f}", trove::get_player()->position->x,
                                 trove::get_player()->position->y, trove::get_player()->position->z);
                 }
+            }
+            if (trove::get_world().has_value())
+            {
+                ImGui::Text("World* = 0x%X -> 0x%X", trove::get_world()->address,
+                            *reinterpret_cast<uintptr_t*>(trove::get_world()->address));
             }
         });
 
