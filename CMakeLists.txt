@@ -48,3 +48,13 @@ target_link_libraries(${PROJECT_NAME} PRIVATE imgui)
 add_library(reshade INTERFACE)
 target_include_directories(reshade INTERFACE external/reshade/include)
 target_link_libraries(${PROJECT_NAME} PRIVATE reshade)
+
+#glm
+FetchContent_Declare(
+	glm
+	GIT_REPOSITORY	https://github.com/g-truc/glm.git
+	GIT_TAG 	master
+)
+
+FetchContent_MakeAvailable(glm)
+target_link_libraries(${PROJECT_NAME} PRIVATE glm::glm)

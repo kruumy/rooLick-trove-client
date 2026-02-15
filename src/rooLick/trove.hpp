@@ -1,6 +1,8 @@
 #pragma once
+#include "deep_pointer.hpp"
 #include "libhat/process.hpp"
 #include "patch.hpp"
+#include "player.hpp"
 #include "safetyhook/mid_hook.hpp"
 #include <cstdint>
 #include <libhat.hpp>
@@ -92,8 +94,7 @@ namespace rooLick::trove
         {
             hat::scan_result result = hat::find_pattern(
                 hat::compile_signature<"D8 0D ?? ?? ?? ?? D9 5D FC 74 ?? F3 0F 10 86 ?? ?? ?? ?? F3 0F 59 45 FC F3 0F "
-                                       "11 45 FC">(), // TODO, open ida and get better sigscan that does not need to be
-                                                      // offsetted
+                                       "11 45 FC">(),
                 ".text", hat::process::get_process_module());
             if (result.has_result())
             {
@@ -107,6 +108,30 @@ namespace rooLick::trove
                 if (hook.has_value())
                 {
                     cached.emplace(std::move(hook.value()));
+                }
+            }
+        }
+
+        return cached;
+    }
+
+    inline std::optional<player>& get_player()
+    {
+        static std::optional<player> cached;
+
+        if (!cached.has_value())
+        {
+            hat::scan_result result = hat::find_pattern(
+                hat::compile_signature<"55 8B EC 83 E4 F8 83 EC 08 F3 0F 2A 45 10 56 8B F1 57 8B 3D">(), ".text",
+                hat::process::get_process_module());
+            if (result.has_result())
+            {
+                uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x14;
+                void* player_addr = deep_pointer<void>::get_address(reinterpret_cast<void*>(offseted_result), {0x0});
+
+                if (player_addr)
+                {
+                    cached.emplace(reinterpret_cast<uintptr_t>(player_addr));
                 }
             }
         }

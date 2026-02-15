@@ -50,6 +50,15 @@ namespace rooLick::client
         input::gamepad.emplace_back<input::binding>(
             {XINPUT_GAMEPAD_X, []() { trove::get_movement_speed_hook()->disable(); }, input::event_type::on_released});
 
+        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_LEFT_THUMB,
+                                                     []() {
+                                                         if (trove::get_jump_speed()->get_state())
+                                                         {
+                                                             trove::get_player()->velocity->y = 33.0f;
+                                                         }
+                                                     },
+                                                     input::event_type::on_pressed});
+
         reshade::register_event<reshade::addon_event::reshade_overlay>([](reshade::api::effect_runtime* runtime) {
             // input::poll_keyboard();
             // input::poll_mouse();
