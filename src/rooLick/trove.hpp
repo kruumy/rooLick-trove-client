@@ -16,13 +16,13 @@
 namespace rooLick::trove
 {
     template <hat::fixed_string signature>
-    inline void make_patch(const std::initializer_list<uint8_t> bytes, std::optional<patch>& cache)
+    inline void make_patch(const std::initializer_list<uint8_t> bytes, std::optional<patch>& cache, int offset = 0x0)
     {
         hat::scan_result result =
             hat::find_pattern(hat::compile_signature<signature>(), ".text", hat::process::get_process_module());
         if (result.has_result())
         {
-            cache.emplace(reinterpret_cast<uintptr_t>(result.get()), bytes);
+            cache.emplace(reinterpret_cast<uintptr_t>(result.get()) + offset, bytes);
         }
     }
 
@@ -82,6 +82,16 @@ namespace rooLick::trove
         if (!cached.has_value())
         {
             make_patch<"0F 58 08 0F 2E">({0x90, 0x90, 0x90}, cached);
+        }
+        return cached;
+    }
+
+    inline std::optional<patch>& get_fast_water()
+    {
+        static std::optional<patch> cached;
+        if (!cached.has_value())
+        {
+            make_patch<"B9 02 00 00 00 ?? ?? ?? 3B B7">({0x90, 0x90, 0x90}, cached, 5);
         }
         return cached;
     }

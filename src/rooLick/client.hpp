@@ -19,6 +19,7 @@ namespace rooLick::client
                                                          trove::get_infinite_flight()->toggle();
                                                          trove::get_jump_speed()->toggle();
                                                          trove::get_noclip_camera()->toggle();
+                                                         trove::get_fast_water()->toggle();
                                                      },
                                                      input::event_type::on_pressed});
 
@@ -89,6 +90,12 @@ namespace rooLick::client
             {
                 ImGui::Text("World* = 0x%X -> 0x%X", trove::get_world()->address,
                             *reinterpret_cast<uintptr_t*>(trove::get_world()->address));
+                if (trove::get_world()->node_info)
+                {
+                    ImGui::Text("World->node_info->ENTITY_BASE = 0x%X", trove::get_world()->node_info->ENTITY_BASE);
+                    ImGui::Text("World->node_info->ENTITY_STEP = %d", trove::get_world()->node_info->ENTITY_STEP);
+                    ImGui::Text("World->node_info->ENTITY_SIZE = %d", trove::get_world()->node_info->ENTITY_SIZE);
+                }
             }
         });
 
