@@ -35,6 +35,8 @@ namespace rooLick::client
                                                      []() {
                                                          trove::get_movement_speed_hook()->disable();
                                                          trove::get_noclip()->disable();
+                                                         trove::get_player()->velocity->x = 0.0f;
+                                                         trove::get_player()->velocity->z = 0.0f;
                                                      },
                                                      input::event_type::on_released});
 

@@ -99,12 +99,13 @@ namespace rooLick::trove
             if (result.has_result())
             {
                 uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x9;
-                auto hook = safetyhook::MidHook::create(
-                    reinterpret_cast<void*>(offseted_result),
-                    [](SafetyHookContext& ctx) {
-                        std::memcpy(reinterpret_cast<void*>(ctx.ebp - 4), &movement_speed_override, sizeof(float));
-                    },
-                    safetyhook::MidHook::Flags::StartDisabled);
+                auto hook =
+                    safetyhook::MidHook::create( // TODO figure out why crashing here on Release build, debug trove
+                        reinterpret_cast<void*>(offseted_result),
+                        [](SafetyHookContext& ctx) {
+                            std::memcpy(reinterpret_cast<void*>(ctx.ebp - 4), &movement_speed_override, sizeof(float));
+                        },
+                        safetyhook::MidHook::Flags::StartDisabled);
                 if (hook.has_value())
                 {
                     cached.emplace(std::move(hook.value()));
