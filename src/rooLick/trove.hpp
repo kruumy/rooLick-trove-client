@@ -93,8 +93,8 @@ namespace rooLick::trove
         if (!cached.has_value())
         {
             hat::scan_result result = hat::find_pattern(
-                hat::compile_signature<"D8 0D ?? ?? ?? ?? D9 5D FC 74 ?? F3 0F 10 86 ?? ?? ?? ?? F3 0F 59 45 FC F3 0F "
-                                       "11 45 FC">(),
+                hat::compile_signature<
+                    "D8 0D ?? ?? ?? ?? D9 5D FC 74 ?? F3 0F 10 86 ?? ?? ?? ?? F3 0F 59 45 FC F3 0F 11 45 FC">(),
                 ".text", hat::process::get_process_module());
             if (result.has_result())
             {
