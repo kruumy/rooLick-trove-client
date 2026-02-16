@@ -3,6 +3,7 @@
 #include "trove.hpp"
 #include "world.hpp"
 #include <Xinput.h>
+#include <chrono>
 #include <consoleapi.h>
 #include <cstdint>
 #include <imgui.h>
@@ -90,6 +91,7 @@ namespace rooLick::client
             }
             if (trove::get_world().has_value())
             {
+                auto start = std::chrono::high_resolution_clock::now();
                 ImGui::Text("World* = 0x%X -> 0x%X", trove::get_world()->address,
                             *reinterpret_cast<uintptr_t*>(trove::get_world()->address));
                 ImGui::Text("World->player_count = %d", trove::get_world()->get_player_count());
@@ -111,6 +113,11 @@ namespace rooLick::client
                     // }
                     //}
                 }
+
+                auto end = std::chrono::high_resolution_clock::now();
+                double ms = std::chrono::duration<double, std::milli>(end - start).count();
+                ImGui::Separator();
+                ImGui::Text("OSD render time: %.3f ms", ms);
             }
         });
 
