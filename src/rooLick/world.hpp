@@ -1,10 +1,9 @@
 #pragma once
-#include "deep_pointer.hpp"
-#include "entity.hpp"
 #include "external_object.hpp"
+#include "utils.hpp"
 #include <cstdint>
 #include <glm/vec3.hpp>
-#include <optional>
+#include <processthreadsapi.h>
 
 namespace rooLick
 {
@@ -21,16 +20,18 @@ namespace rooLick
             int ENTITY_SIZE; // Entity Count 0x8
         };
 
-        deep_pointer<node_info> node_info{address, {0x7C}};
-
-        deep_pointer<int> player_count{address, {0xFC, 0x2C}};
-
-        std::optional<entity> get_entity(int i)
+        inline node_info* get_node_info()
         {
-            if (!node_info || !node_info->ENTITY_BASE)
-                return std::nullopt;
+            return reinterpret_cast<node_info*>(utils::get_address(address, {0x7C}));
+        }
 
-            uintptr_t result_addr = node_info->ENTITY_BASE + (i * node_info->ENTITY_STEP);
+        inline uint32_t get_player_count()
+        {
+            return utils::get_address(address, {0xFC, 0x2C, 0x0});
+        }
+
+        void get_entity_list()
+        {
         }
     };
 } // namespace rooLick

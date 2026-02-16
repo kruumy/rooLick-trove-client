@@ -28,7 +28,7 @@ namespace rooLick::client
                                                      []() {
                                                          if (trove::get_jump_speed()->get_state())
                                                          {
-                                                             trove::movement_speed_override = 25.0f;
+                                                             trove::movement_speed_override = 33.0f;
                                                              trove::get_movement_speed_hook()->enable();
                                                              trove::get_noclip()->enable();
                                                          }
@@ -38,8 +38,9 @@ namespace rooLick::client
                                                      []() {
                                                          trove::get_movement_speed_hook()->disable();
                                                          trove::get_noclip()->disable();
-                                                         trove::get_player()->velocity->x = 0.0f;
-                                                         trove::get_player()->velocity->z = 0.0f;
+                                                         trove::get_player()->get_velocity()->x = 0.0f;
+                                                         trove::get_player()->get_velocity()->y = 0.0f;
+                                                         trove::get_player()->get_velocity()->z = 0.0f;
                                                      },
                                                      input::event_type::on_released});
 
@@ -47,7 +48,7 @@ namespace rooLick::client
                                                      []() {
                                                          if (trove::get_jump_speed()->get_state())
                                                          {
-                                                             trove::movement_speed_override = 25.0f;
+                                                             trove::movement_speed_override = 50.0f;
                                                              trove::get_movement_speed_hook()->enable();
                                                          }
                                                      },
@@ -59,7 +60,7 @@ namespace rooLick::client
                                                      []() {
                                                          if (trove::get_jump_speed()->get_state())
                                                          {
-                                                             trove::get_player()->velocity->y = 33.0f;
+                                                             trove::get_player()->get_velocity()->y = 33.0f;
                                                          }
                                                      },
                                                      input::event_type::on_pressed});
@@ -76,31 +77,48 @@ namespace rooLick::client
             {
                 ImGui::Text("Player* = 0x%X -> 0x%X", trove::get_player()->address,
                             *reinterpret_cast<uintptr_t*>(trove::get_player()->address));
-                if (trove::get_player()->velocity)
+                if (trove::get_player()->get_velocity())
                 {
-                    ImGui::Text("Player->velocity = {%f, %f, %f}", trove::get_player()->velocity->x,
-                                trove::get_player()->velocity->y, trove::get_player()->velocity->z);
+                    ImGui::Text("Player->velocity = {%f, %f, %f}", trove::get_player()->get_velocity()->x,
+                                trove::get_player()->get_velocity()->y, trove::get_player()->get_velocity()->z);
                 }
-                if (trove::get_player()->position)
+                if (trove::get_player()->get_position())
                 {
-                    ImGui::Text("Player->position = {%f, %f, %f}", trove::get_player()->position->x,
-                                trove::get_player()->position->y, trove::get_player()->position->z);
+                    ImGui::Text("Player->position = {%f, %f, %f}", trove::get_player()->get_position()->x,
+                                trove::get_player()->get_position()->y, trove::get_player()->get_position()->z);
                 }
             }
             if (trove::get_world().has_value())
             {
                 ImGui::Text("World* = 0x%X -> 0x%X", trove::get_world()->address,
                             *reinterpret_cast<uintptr_t*>(trove::get_world()->address));
-                if (trove::get_world()->player_count)
+                ImGui::Text("World->player_count = %d", trove::get_world()->get_player_count());
+
+                if (trove::get_world()->get_node_info())
                 {
-                    ImGui::Text("World->player_count = %d", *trove::get_world()->player_count.get());
+                    ImGui::Text("World->node_info->ENTITY_BASE = 0x%X",
+                                trove::get_world()->get_node_info()->ENTITY_BASE);
+                    ImGui::Text("World->node_info->ENTITY_STEP = 0x%X",
+                                trove::get_world()->get_node_info()->ENTITY_STEP);
+                    ImGui::Text("World->node_info->ENTITY_SIZE = %d", trove::get_world()->get_node_info()->ENTITY_SIZE);
                 }
-                if (trove::get_world()->node_info)
+                /*
+                if (trove::get_world()->node_info.get().has_value())
                 {
-                    ImGui::Text("World->node_info->ENTITY_BASE = 0x%X", trove::get_world()->node_info->ENTITY_BASE);
-                    ImGui::Text("World->node_info->ENTITY_STEP = 0x%X", trove::get_world()->node_info->ENTITY_STEP);
-                    ImGui::Text("World->node_info->ENTITY_SIZE = %d", trove::get_world()->node_info->ENTITY_SIZE);
+                    if (entities.has_value())
+                    {
+                        for (auto entity : entities.value())
+                        {
+                            ImGui::Text("Entity[]* = %X", entity.address);
+                            if (entity.position.get().has_value())
+                            {
+                                ImGui::Text("Entity[]->position = {%f, %f, %f}", entity.position.get()->x,
+                                            entity.position.get()->y, entity.position.get()->z);
+                            }
+                        }
+                    }
                 }
+                */
             }
         });
 

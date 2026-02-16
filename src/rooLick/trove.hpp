@@ -1,9 +1,9 @@
 #pragma once
-#include "deep_pointer.hpp"
 #include "libhat/process.hpp"
 #include "patch.hpp"
 #include "player.hpp"
 #include "safetyhook/mid_hook.hpp"
+#include "utils.hpp"
 #include "world.hpp"
 #include <cstdint>
 #include <libhat.hpp>
@@ -139,11 +139,10 @@ namespace rooLick::trove
             if (result.has_result())
             {
                 uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x14;
-                void* player_addr = deep_pointer<void>::get_address(offseted_result, {0x0});
-
+                uintptr_t player_addr = utils::get_address(offseted_result, {0x0});
                 if (player_addr)
                 {
-                    cached.emplace(reinterpret_cast<uintptr_t>(player_addr));
+                    cached.emplace(player_addr);
                 }
             }
         }
@@ -164,11 +163,10 @@ namespace rooLick::trove
             if (result.has_result())
             {
                 uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x0A;
-                void* world_addr = deep_pointer<void>::get_address(offseted_result, {0x0});
-
+                uintptr_t world_addr = utils::get_address(offseted_result, {0x0});
                 if (world_addr)
                 {
-                    cached.emplace(reinterpret_cast<uintptr_t>(world_addr));
+                    cached.emplace(world_addr);
                 }
             }
         }
