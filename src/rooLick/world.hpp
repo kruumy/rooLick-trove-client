@@ -20,7 +20,7 @@ namespace rooLick
             int ENTITY_SIZE; // Entity Count 0x8
         };
 
-        inline node_info* get_node_info()
+        inline const node_info* get_node_info()
         {
             return reinterpret_cast<node_info*>(utils::get_address(address, {0x7C}));
         }

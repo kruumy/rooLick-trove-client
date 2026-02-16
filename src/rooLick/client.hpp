@@ -101,24 +101,16 @@ namespace rooLick::client
                     ImGui::Text("World->node_info->ENTITY_STEP = 0x%X",
                                 trove::get_world()->get_node_info()->ENTITY_STEP);
                     ImGui::Text("World->node_info->ENTITY_SIZE = %d", trove::get_world()->get_node_info()->ENTITY_SIZE);
+                    // for (auto entity : trove::get_world()->get_entity_list())
+                    //{
+                    //     ImGui::Text("Entity[]* = %X", entity.address);
+                    //  if (entity.position.get().has_value())
+                    //{
+                    //      ImGui::Text("Entity[]->position = {%f, %f, %f}", entity.position.get()->x,
+                    //                  entity.position.get()->y, entity.position.get()->z);
+                    // }
+                    //}
                 }
-                /*
-                if (trove::get_world()->node_info.get().has_value())
-                {
-                    if (entities.has_value())
-                    {
-                        for (auto entity : entities.value())
-                        {
-                            ImGui::Text("Entity[]* = %X", entity.address);
-                            if (entity.position.get().has_value())
-                            {
-                                ImGui::Text("Entity[]->position = {%f, %f, %f}", entity.position.get()->x,
-                                            entity.position.get()->y, entity.position.get()->z);
-                            }
-                        }
-                    }
-                }
-                */
             }
         });
 
