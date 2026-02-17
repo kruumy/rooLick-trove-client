@@ -7,6 +7,7 @@
 #include <chrono>
 #include <consoleapi.h>
 #include <cstdint>
+#include <glm/vec3.hpp>
 #include <imgui.h>
 #include <minwindef.h>
 #include <reshade.hpp>
@@ -26,16 +27,26 @@ namespace rooLick::client
                                                      },
                                                      input::event_type::on_pressed});
 
-        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
-                                                     []() {
-                                                         if (trove::get_jump_speed()->get_state())
-                                                         {
-                                                             trove::movement_speed_override = 50.0f;
-                                                             trove::get_movement_speed_hook()->enable();
-                                                             trove::get_noclip()->enable();
-                                                         }
-                                                     },
-                                                     input::event_type::on_pressed});
+        input::gamepad.emplace_back<input::binding>(
+            {XINPUT_GAMEPAD_B,
+             []() {
+                 if (trove::get_jump_speed()->get_state())
+                 {
+                     trove::movement_speed_override = 50.0f;
+                     trove::get_movement_speed_hook()->enable();
+                     trove::get_noclip()->enable();
+
+                     auto ent = trove::get_world()->get_closest_entity(trove::get_player()->get_position());
+                     if (ent && ent->get_name())
+                     {
+                         trove::get_player()->get_position()->x = ent->get_position()->x;
+                         trove::get_player()->get_position()->y = ent->get_position()->y;
+                         trove::get_player()->get_position()->z = ent->get_position()->z;
+                         reshade::log::message(reshade::log::level::debug, ent->get_name());
+                     }
+                 }
+             },
+             input::event_type::on_pressed});
         input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
                                                      []() {
                                                          trove::get_movement_speed_hook()->disable();

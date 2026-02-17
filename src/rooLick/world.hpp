@@ -1,9 +1,14 @@
 #pragma once
 #include "entity.hpp"
 #include "external_object.hpp"
+#include "glm/ext/vector_float3.hpp"
 #include "utils.hpp"
+#include <basetsd.h>
+#include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <glm/vec3.hpp>
+#include <optional>
 #include <processthreadsapi.h>
 
 namespace rooLick
@@ -16,9 +21,9 @@ namespace rooLick
         }
         struct node_info
         {
-            int ENTITY_BASE; // Entity List Base Address 0x0
-            int ENTITY_STEP; // Entity Size/Step 0x4
-            int ENTITY_SIZE; // Entity Count 0x8
+            uintptr_t ENTITY_BASE; // Entity List Base Address 0x0
+            uint32_t ENTITY_STEP;  // Entity Size/Step 0x4
+            uint32_t ENTITY_SIZE;  // Entity Count 0x8
         };
 
         inline const node_info* get_node_info()
@@ -31,24 +36,56 @@ namespace rooLick
             return utils::get_address(address, {0xFC, 0x2C, 0x0});
         }
 
-        void iterate_entity_list(void (*function)(entity))
+        void iterate_entity_list(const std::function<void(entity)>& function)
         {
             const node_info* node_info = get_node_info();
             if (!node_info)
                 return;
 
-            for (size_t i = 0; i < node_info->ENTITY_SIZE; i++)
+            for (size_t i = 0; i < node_info->ENTITY_SIZE; ++i)
             {
-                uintptr_t entity_node = node_info->ENTITY_BASE + (i * node_info->ENTITY_STEP);
-                uintptr_t actual_entity = utils::get_address(entity_node, {0x10, 0xC4, 0x4});
-                if (actual_entity)
+                uintptr_t addr = node_info->ENTITY_BASE + (i * node_info->ENTITY_STEP);
+                while (addr)
                 {
-                    entity ent(actual_entity);
-                    if (ent.get_name()) // TODO remove this
+                    uint32_t next = *reinterpret_cast<uint32_t*>(addr);
+                    if (next != 1)
                     {
-                        function(ent);
+                        uintptr_t actual_entity = utils::get_address(addr, {0x10, 0xC4, 0x4});
+                        if (actual_entity)
+                        {
+                            function(entity(actual_entity));
+                        }
+                    }
+                    addr = next & ~1u;
+                }
+            }
+        }
+
+        std::optional<entity> get_closest_entity(const glm::vec3* source_pos)
+        {
+            if (!source_pos)
+                return std::nullopt;
+
+            entity closest_entity(0x0);
+            float closest_distance = std::numeric_limits<float>::max();
+            iterate_entity_list([&](entity ent) {
+                if (ent.get_position())
+                {
+                    float distance = glm::distance(*source_pos, *ent.get_position());
+                    if (distance < closest_distance)
+                    {
+                        closest_distance = distance;
+                        closest_entity = ent;
                     }
                 }
+            });
+            if (closest_entity.address)
+            {
+                return std::optional<entity>(closest_entity);
+            }
+            else
+            {
+                return std::nullopt;
             }
         }
     };
