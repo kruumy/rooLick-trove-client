@@ -44,13 +44,8 @@ namespace rooLick::client
                 if (name != nullptr)
                 {
                     ImVec2 textSize = ImGui::CalcTextSize(name);
-
-                    ImVec2 textPos(screen.x - textSize.x * 0.5f,         // center horizontally
-                                   screen.y - radius - 5.0f - textSize.y // above circle
-                    );
-
-                    drawList->AddText(textPos, IM_COL32(0, 0, 0, 255), // black text
-                                      name);
+                    ImVec2 textPos(screen.x - textSize.x * 0.5f, screen.y - radius - 5.0f - textSize.y);
+                    drawList->AddText(textPos, IM_COL32(0, 0, 0, 255), name);
                 }
             }
         });
