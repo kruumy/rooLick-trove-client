@@ -16,6 +16,9 @@ namespace rooLick::utils
             return 0x0;
         for (const auto& offset : offsets)
         {
+            if (!addr)
+                return 0x0;
+
             std::span<const std::byte> region(reinterpret_cast<const std::byte*>(addr), sizeof(uintptr_t));
             if (!hat::process::is_readable(region)) // TODO test how slow this is
                 return 0x0;
