@@ -47,7 +47,7 @@ namespace rooLick
                 uintptr_t addr = node_info->ENTITY_BASE + (i * node_info->ENTITY_STEP);
                 while (addr)
                 {
-                    uint32_t next = *reinterpret_cast<uint32_t*>(addr);
+                    uintptr_t next = *reinterpret_cast<uintptr_t*>(addr);
                     if (next != 1)
                     {
                         uintptr_t actual_entity = utils::get_address(addr, {0x10, 0xC4, 0x4});
