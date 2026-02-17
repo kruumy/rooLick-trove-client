@@ -111,6 +111,7 @@ namespace rooLick::client
                             ImGui::Text("Entity[]->position = {%f, %f, %f}", ent.get_position()->x,
                                         ent.get_position()->y, ent.get_position()->z);
                         }
+                        ImGui::Text("Entity[]->name = %s", ent.get_name());
                     });
                 }
 

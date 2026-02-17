@@ -43,7 +43,11 @@ namespace rooLick
                 uintptr_t actual_entity = utils::get_address(entity_node, {0x10, 0xC4, 0x4});
                 if (actual_entity)
                 {
-                    function(entity(actual_entity));
+                    entity ent(actual_entity);
+                    if (ent.get_name()) // TODO remove this
+                    {
+                        function(ent);
+                    }
                 }
             }
         }
