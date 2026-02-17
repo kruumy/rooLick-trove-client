@@ -3,8 +3,8 @@
 #include "external_object.hpp"
 #include "glm/fwd.hpp"
 #include "utils.hpp"
+#include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
-#include <optional>
 
 namespace rooLick
 {
@@ -39,9 +39,16 @@ namespace rooLick
             return reinterpret_cast<float*>(utils::get_address(address, {0x4, 0x28}));
         }
 
+        inline glm::vec3* get_camera_position_offset()
+        {
+            return reinterpret_cast<glm::vec3*>(utils::get_address(address, {0x4, 0x24, 0x84, 0x0, 0x100}));
+        }
+        inline glm::mat4* get_view_matrix()
+        {
+            return reinterpret_cast<glm::mat4*>(utils::get_address(address, {0x20, 0x1F0}));
+        }
+
         // deep_pointer<char*> name{address, {0x0, 0x28, 0x1D0, 0x0}};
         // deep_pointer<double*> health{address, {0x0, 0x28, 0x1A4, 0x80}};
-
-        // deep_pointer<glm::vec3*> camera_position{address, {0x4, 0x24, 0x84, 0x0, 0x100}};
     };
 } // namespace rooLick

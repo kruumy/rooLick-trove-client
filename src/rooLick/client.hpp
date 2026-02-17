@@ -7,6 +7,9 @@
 #include <chrono>
 #include <consoleapi.h>
 #include <cstdint>
+#include <glm/glm.hpp>
+#include <glm/gtc/constants.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <glm/vec3.hpp>
 #include <imgui.h>
 #include <minwindef.h>
@@ -14,6 +17,58 @@
 
 namespace rooLick::client
 {
+    inline void draw_esp()
+    {
+        auto worldOpt = trove::get_world();
+        auto playerOpt = trove::get_player();
+        if (!worldOpt.has_value() || !playerOpt.has_value())
+            return;
+
+        rooLick::world* world = &worldOpt.value();
+        rooLick::player* player = &playerOpt.value();
+
+        int screenWidth = 2560;
+        int screenHeight = 1080;
+
+        glm::mat4* viewMatrixPtr = player->get_view_matrix();
+        if (!viewMatrixPtr)
+            return;
+
+        glm::mat4 viewProj = *viewMatrixPtr;
+
+        auto drawList = ImGui::GetBackgroundDrawList();
+
+        world->iterate_entity_list([&](entity ent) {
+            if (auto pos = ent.get_position())
+            {
+                glm::vec2 screen = rooLick::utils::world_to_screen(*pos, viewProj, screenWidth, screenHeight);
+
+                // Offscreen / behind camera
+                if (screen.x < 0.0f || screen.x > screenWidth || screen.y < 0.0f || screen.y > screenHeight)
+                    return;
+
+                // --- Draw filled circle ---
+                float radius = 5.0f;
+
+                drawList->AddCircleFilled(ImVec2(screen.x, screen.y), radius, IM_COL32(255, 0, 0, 255), 32);
+
+                // --- Draw name if available ---
+                const char* name = ent.get_name();
+                if (name != nullptr)
+                {
+                    ImVec2 textSize = ImGui::CalcTextSize(name);
+
+                    ImVec2 textPos(screen.x - textSize.x * 0.5f,         // center horizontally
+                                   screen.y - radius - 5.0f - textSize.y // above circle
+                    );
+
+                    drawList->AddText(textPos, IM_COL32(0, 0, 0, 255), // black text
+                                      name);
+                }
+            }
+        });
+    }
+
     inline void init()
     {
         input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_DPAD_UP,
@@ -27,26 +82,16 @@ namespace rooLick::client
                                                      },
                                                      input::event_type::on_pressed});
 
-        input::gamepad.emplace_back<input::binding>(
-            {XINPUT_GAMEPAD_B,
-             []() {
-                 if (trove::get_jump_speed()->get_state())
-                 {
-                     trove::movement_speed_override = 50.0f;
-                     trove::get_movement_speed_hook()->enable();
-                     trove::get_noclip()->enable();
-
-                     auto ent = trove::get_world()->get_closest_entity(trove::get_player()->get_position());
-                     if (ent && ent->get_name())
-                     {
-                         trove::get_player()->get_position()->x = ent->get_position()->x;
-                         trove::get_player()->get_position()->y = ent->get_position()->y;
-                         trove::get_player()->get_position()->z = ent->get_position()->z;
-                         reshade::log::message(reshade::log::level::debug, ent->get_name());
-                     }
-                 }
-             },
-             input::event_type::on_pressed});
+        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
+                                                     []() {
+                                                         if (trove::get_jump_speed()->get_state())
+                                                         {
+                                                             trove::movement_speed_override = 50.0f;
+                                                             trove::get_movement_speed_hook()->enable();
+                                                             trove::get_noclip()->enable();
+                                                         }
+                                                     },
+                                                     input::event_type::on_pressed});
         input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
                                                      []() {
                                                          trove::get_movement_speed_hook()->disable();
@@ -105,6 +150,13 @@ namespace rooLick::client
                     ImGui::Text("Player->camera_look = {%f, %f}", *trove::get_player()->get_camera_v(),
                                 *trove::get_player()->get_camera_h());
                 }
+                if (trove::get_player()->get_camera_position_offset())
+                {
+                    ImGui::Text("Player->camera_position = {%f, %f, %f}",
+                                trove::get_player()->get_camera_position_offset()->x,
+                                trove::get_player()->get_camera_position_offset()->y,
+                                trove::get_player()->get_camera_position_offset()->z);
+                }
             }
             if (trove::get_world().has_value())
             {
@@ -113,28 +165,9 @@ namespace rooLick::client
                             *reinterpret_cast<uintptr_t*>(trove::get_world()->address));
                 ImGui::Text("World->player_count = %d", trove::get_world()->get_player_count());
 
-                if (trove::get_world()->get_node_info())
-                {
-                    ImGui::Text("World->node_info->ENTITY_BASE = 0x%X",
-                                trove::get_world()->get_node_info()->ENTITY_BASE);
-                    ImGui::Text("World->node_info->ENTITY_STEP = 0x%X",
-                                trove::get_world()->get_node_info()->ENTITY_STEP);
-                    ImGui::Text("World->node_info->ENTITY_SIZE = %d", trove::get_world()->get_node_info()->ENTITY_SIZE);
-                    /*
-                    trove::get_world()->iterate_entity_list([](entity ent) {
-                        ImGui::Text("Entity[]* = %X", ent.address);
-                        if (ent.get_position())
-                        {
-                            ImGui::Text("Entity[]->position = {%f, %f, %f}", ent.get_position()->x,
-                                        ent.get_position()->y, ent.get_position()->z);
-                        }
-                        ImGui::Text("Entity[]->name = %s", ent.get_name());
-                    });
-                    */
-                }
-
                 auto end = std::chrono::high_resolution_clock::now();
                 double ms = std::chrono::duration<double, std::milli>(end - start).count();
+                draw_esp();
                 ImGui::Separator();
                 ImGui::Text("OSD render time: %.3f ms", ms);
             }
