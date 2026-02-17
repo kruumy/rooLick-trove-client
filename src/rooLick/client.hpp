@@ -34,8 +34,9 @@ namespace rooLick::client
             {
                 glm::vec2 screen = rooLick::utils::world_to_screen(*pos, *view_matrix, screenWidth, screenHeight);
 
-                if (screen.x < 0.0f || screen.x > screenWidth || screen.y < 0.0f || screen.y > screenHeight)
+                if (screen.x < 0.0f || screen.y < 0.0f)
                     return;
+
                 float radius = 5.0f;
                 drawList->AddCircleFilled(ImVec2(screen.x, screen.y), radius, IM_COL32(255, 0, 0, 255), 32);
 
