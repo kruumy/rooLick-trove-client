@@ -30,7 +30,7 @@ namespace rooLick::client
                                                      []() {
                                                          if (trove::get_jump_speed()->get_state())
                                                          {
-                                                             trove::movement_speed_override = 33.0f;
+                                                             trove::movement_speed_override = 50.0f;
                                                              trove::get_movement_speed_hook()->enable();
                                                              trove::get_noclip()->enable();
                                                          }
@@ -89,6 +89,11 @@ namespace rooLick::client
                     ImGui::Text("Player->position = {%f, %f, %f}", trove::get_player()->get_position()->x,
                                 trove::get_player()->get_position()->y, trove::get_player()->get_position()->z);
                 }
+                if (trove::get_player()->get_camera_v() && trove::get_player()->get_camera_h())
+                {
+                    ImGui::Text("Player->camera_look = {%f, %f}", *trove::get_player()->get_camera_v(),
+                                *trove::get_player()->get_camera_h());
+                }
             }
             if (trove::get_world().has_value())
             {
@@ -104,6 +109,7 @@ namespace rooLick::client
                     ImGui::Text("World->node_info->ENTITY_STEP = 0x%X",
                                 trove::get_world()->get_node_info()->ENTITY_STEP);
                     ImGui::Text("World->node_info->ENTITY_SIZE = %d", trove::get_world()->get_node_info()->ENTITY_SIZE);
+                    /*
                     trove::get_world()->iterate_entity_list([](entity ent) {
                         ImGui::Text("Entity[]* = %X", ent.address);
                         if (ent.get_position())
@@ -113,6 +119,7 @@ namespace rooLick::client
                         }
                         ImGui::Text("Entity[]->name = %s", ent.get_name());
                     });
+                    */
                 }
 
                 auto end = std::chrono::high_resolution_clock::now();

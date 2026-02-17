@@ -32,7 +32,7 @@ namespace rooLick::utils
         return addr;
     }
 
-    inline glm::vec2 WorldToScreen(const glm::vec3& worldPos, const glm::mat4& viewProj, int width, int height)
+    inline glm::vec2 world_to_screen(const glm::vec3& worldPos, const glm::mat4& viewProj, int width, int height)
     {
         glm::vec4 clipSpace = viewProj * glm::vec4(worldPos, 1.0f);
 
