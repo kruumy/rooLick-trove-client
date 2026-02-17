@@ -19,40 +19,26 @@ namespace rooLick::client
 {
     inline void draw_esp()
     {
-        auto worldOpt = trove::get_world();
-        auto playerOpt = trove::get_player();
-        if (!worldOpt.has_value() || !playerOpt.has_value())
+        if (!trove::get_player().has_value() || !trove::get_world().has_value())
+            return;
+        glm::mat4* view_matrix = trove::get_player()->get_view_matrix();
+        if (!view_matrix)
             return;
 
-        rooLick::world* world = &worldOpt.value();
-        rooLick::player* player = &playerOpt.value();
-
-        int screenWidth = 2560;
+        const int screenWidth = 2560; // TODO
         int screenHeight = 1080;
-
-        glm::mat4* viewMatrixPtr = player->get_view_matrix();
-        if (!viewMatrixPtr)
-            return;
-
-        glm::mat4 viewProj = *viewMatrixPtr;
-
         auto drawList = ImGui::GetBackgroundDrawList();
 
-        world->iterate_entity_list([&](entity ent) {
+        trove::get_world()->iterate_entity_list([&](entity ent) {
             if (auto pos = ent.get_position())
             {
-                glm::vec2 screen = rooLick::utils::world_to_screen(*pos, viewProj, screenWidth, screenHeight);
+                glm::vec2 screen = rooLick::utils::world_to_screen(*pos, *view_matrix, screenWidth, screenHeight);
 
-                // Offscreen / behind camera
                 if (screen.x < 0.0f || screen.x > screenWidth || screen.y < 0.0f || screen.y > screenHeight)
                     return;
-
-                // --- Draw filled circle ---
                 float radius = 5.0f;
-
                 drawList->AddCircleFilled(ImVec2(screen.x, screen.y), radius, IM_COL32(255, 0, 0, 255), 32);
 
-                // --- Draw name if available ---
                 const char* name = ent.get_name();
                 if (name != nullptr)
                 {
