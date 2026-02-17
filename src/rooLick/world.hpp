@@ -1,4 +1,5 @@
 #pragma once
+#include "entity.hpp"
 #include "external_object.hpp"
 #include "utils.hpp"
 #include <cstdint>
@@ -30,8 +31,21 @@ namespace rooLick
             return utils::get_address(address, {0xFC, 0x2C, 0x0});
         }
 
-        void get_entity_list()
+        void iterate_entity_list(void (*function)(entity))
         {
+            const node_info* node_info = get_node_info();
+            if (!node_info)
+                return;
+
+            for (size_t i = 0; i < node_info->ENTITY_SIZE; i++)
+            {
+                uintptr_t entity_node = node_info->ENTITY_BASE + (i * node_info->ENTITY_STEP);
+                uintptr_t actual_entity = utils::get_address(entity_node, {0x10, 0xC4, 0x4});
+                if (actual_entity)
+                {
+                    function(entity(actual_entity));
+                }
+            }
         }
     };
 } // namespace rooLick

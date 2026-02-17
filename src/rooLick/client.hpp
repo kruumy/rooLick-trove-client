@@ -1,4 +1,5 @@
 #pragma once
+#include "entity.hpp"
 #include "input.hpp"
 #include "trove.hpp"
 #include "world.hpp"
@@ -103,15 +104,14 @@ namespace rooLick::client
                     ImGui::Text("World->node_info->ENTITY_STEP = 0x%X",
                                 trove::get_world()->get_node_info()->ENTITY_STEP);
                     ImGui::Text("World->node_info->ENTITY_SIZE = %d", trove::get_world()->get_node_info()->ENTITY_SIZE);
-                    // for (auto entity : trove::get_world()->get_entity_list())
-                    //{
-                    //     ImGui::Text("Entity[]* = %X", entity.address);
-                    //  if (entity.position.get().has_value())
-                    //{
-                    //      ImGui::Text("Entity[]->position = {%f, %f, %f}", entity.position.get()->x,
-                    //                  entity.position.get()->y, entity.position.get()->z);
-                    // }
-                    //}
+                    trove::get_world()->iterate_entity_list([](entity ent) {
+                        ImGui::Text("Entity[]* = %X", ent.address);
+                        if (ent.get_position())
+                        {
+                            ImGui::Text("Entity[]->position = {%f, %f, %f}", ent.get_position()->x,
+                                        ent.get_position()->y, ent.get_position()->z);
+                        }
+                    });
                 }
 
                 auto end = std::chrono::high_resolution_clock::now();

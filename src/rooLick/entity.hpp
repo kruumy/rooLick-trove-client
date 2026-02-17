@@ -1,5 +1,7 @@
 #pragma once
 #include "external_object.hpp"
+#include "glm/ext/vector_float3.hpp"
+#include "utils.hpp"
 #include <glm/vec3.hpp>
 
 namespace rooLick
@@ -9,6 +11,10 @@ namespace rooLick
       public:
         explicit entity(uintptr_t address) : external_object(address)
         {
+        }
+        inline glm::vec3* get_position()
+        {
+            return reinterpret_cast<glm::vec3*>(utils::get_address(address, {0x58, 0xC4, 0x4, 0x80}));
         }
         // deep_pointer<glm::vec3> position{address, {0x58, 0xC4, 0x4, 0x80}};
         // deep_pointer<int> level{address, {0x58, 0xC4, 0x54, 0x120}};
