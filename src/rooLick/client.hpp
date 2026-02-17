@@ -115,8 +115,7 @@ namespace rooLick::client
         reshade::register_overlay("OSD", [](reshade::api::effect_runtime* runtime) {
             if (trove::get_player().has_value())
             {
-                ImGui::Text("Player* = 0x%X -> 0x%X", trove::get_player()->address,
-                            *reinterpret_cast<uintptr_t*>(trove::get_player()->address));
+                ImGui::Text("Player* = 0x%X", trove::get_player()->address);
                 if (trove::get_player()->get_velocity())
                 {
                     ImGui::Text("Player->velocity = {%f, %f, %f}", trove::get_player()->get_velocity()->x,
@@ -143,8 +142,7 @@ namespace rooLick::client
             if (trove::get_world().has_value())
             {
                 auto start = std::chrono::high_resolution_clock::now();
-                ImGui::Text("World* = 0x%X -> 0x%X", trove::get_world()->address,
-                            *reinterpret_cast<uintptr_t*>(trove::get_world()->address));
+                ImGui::Text("World* = 0x%X", trove::get_world()->address);
                 ImGui::Text("World->player_count = %d", trove::get_world()->get_player_count());
 
                 auto end = std::chrono::high_resolution_clock::now();

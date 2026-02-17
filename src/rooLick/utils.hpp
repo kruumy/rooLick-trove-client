@@ -1,12 +1,11 @@
 #pragma once
-#include "libhat/process.hpp"
 #include <Windows.h>
 #include <cstddef>
 #include <cstdint>
 #include <glm/matrix.hpp>
 #include <glm/vec2.hpp>
-#include <span>
 #include <vector>
+#include <winbase.h>
 
 namespace rooLick::utils
 {
@@ -19,8 +18,7 @@ namespace rooLick::utils
             if (!addr)
                 return 0x0;
 
-            std::span<const std::byte> region(reinterpret_cast<const std::byte*>(addr), sizeof(uintptr_t));
-            if (!hat::process::is_readable(region)) // TODO test how slow this is
+            if (IsBadReadPtr(reinterpret_cast<const std::byte*>(addr), sizeof(uintptr_t)))
                 return 0x0;
 
             uintptr_t pointed_to = *reinterpret_cast<const uintptr_t*>(addr);
