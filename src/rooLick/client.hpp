@@ -17,7 +17,7 @@
 
 namespace rooLick::client
 {
-    inline void draw_esp()
+    inline void draw_esp(uint32_t screen_width, uint32_t screen_height)
     {
         if (!trove::get_player().has_value() || !trove::get_world().has_value())
             return;
@@ -25,14 +25,12 @@ namespace rooLick::client
         if (!view_matrix)
             return;
 
-        const int screenWidth = 2560; // TODO
-        int screenHeight = 1080;
         auto drawList = ImGui::GetBackgroundDrawList();
 
         trove::get_world()->iterate_entity_list([&](entity ent) {
             if (auto pos = ent.get_position())
             {
-                glm::vec2 screen = rooLick::utils::world_to_screen(*pos, *view_matrix, screenWidth, screenHeight);
+                glm::vec2 screen = rooLick::utils::world_to_screen(*pos, *view_matrix, screen_width, screen_height);
 
                 if (screen.x < 0.0f || screen.y < 0.0f)
                     return;
@@ -147,7 +145,10 @@ namespace rooLick::client
 
                 auto end = std::chrono::high_resolution_clock::now();
                 double ms = std::chrono::duration<double, std::milli>(end - start).count();
-                draw_esp();
+                uint32_t screen_width = 0x0;
+                uint32_t screen_height = 0x0;
+                runtime->get_screenshot_width_and_height(&screen_width, &screen_height);
+                draw_esp(screen_width, screen_height);
                 ImGui::Separator();
                 ImGui::Text("OSD render time: %.3f ms", ms);
             }

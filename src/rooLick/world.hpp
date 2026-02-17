@@ -36,29 +36,36 @@ namespace rooLick
             return utils::get_address(address, {0xFC, 0x2C, 0x0});
         }
 
+        void iterate_nodes(const std::function<void(uintptr_t)>& function)
+        {
+            if (!get_node_info())
+                return;
+            const node_info node_info = *get_node_info();
+            for (size_t i = 0; i < node_info.ENTITY_SIZE; ++i)
+            {
+                uintptr_t addr = node_info.ENTITY_BASE + (i * node_info.ENTITY_STEP);
+                uintptr_t addressNext;
+                do
+                {
+                    addressNext = *reinterpret_cast<uintptr_t*>(addr);
+                    if (addressNext != 1)
+                    {
+                        function(addr);
+                    }
+                    addr = addressNext & 0xFFFFFFFE;
+                } while ((addressNext & 0xFFFFFFFE) != 0);
+            }
+        }
+
         void iterate_entity_list(const std::function<void(entity)>& function)
         {
-            const node_info* node_info = get_node_info();
-            if (!node_info)
-                return;
-
-            for (size_t i = 0; i < node_info->ENTITY_SIZE; ++i)
-            {
-                uintptr_t addr = node_info->ENTITY_BASE + (i * node_info->ENTITY_STEP);
-                while (addr)
+            iterate_nodes([&function](uintptr_t node) {
+                uintptr_t actual_entity = utils::get_address(node, {0x10, 0xC4, 0x4});
+                if (actual_entity)
                 {
-                    uintptr_t next = *reinterpret_cast<uintptr_t*>(addr);
-                    if (next != 1)
-                    {
-                        uintptr_t actual_entity = utils::get_address(addr, {0x10, 0xC4, 0x4});
-                        if (actual_entity)
-                        {
-                            function(entity(actual_entity));
-                        }
-                    }
-                    addr = next & ~1u;
+                    function(entity(actual_entity));
                 }
-            }
+            });
         }
 
         std::optional<entity> get_closest_entity(const glm::vec3* source_pos)
