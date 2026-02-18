@@ -47,8 +47,17 @@ namespace rooLick
         {
             return reinterpret_cast<glm::mat4*>(utils::get_address(address, {0x20, 0x1F0}));
         }
-
-        // deep_pointer<char*> name{address, {0x0, 0x28, 0x1D0, 0x0}};
-        // deep_pointer<double*> health{address, {0x0, 0x28, 0x1A4, 0x80}};
+        inline char* get_name()
+        {
+            return reinterpret_cast<char*>(utils::get_address(address, {0x0, 0x28, 0x1D0, 0x0}));
+        }
+        inline double* get_health()
+        {
+            return reinterpret_cast<double*>(utils::get_address(address, {0x0, 0x28, 0x1A4, 0x80}));
+        }
+        inline float* get_energy_percent()
+        {
+            return reinterpret_cast<float*>(utils::get_address(address, {0x0, 0x28, 0x1A4, 0xA0}));
+        }
     };
 } // namespace rooLick

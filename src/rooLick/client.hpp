@@ -102,6 +102,18 @@ namespace rooLick::client
             if (trove::get_player().has_value())
             {
                 ImGui::Text("Player* = 0x%X", trove::get_player()->address);
+                if (trove::get_player()->get_name())
+                {
+                    ImGui::Text("Player->name = %s", trove::get_player()->get_name());
+                }
+                if (trove::get_player()->get_health())
+                {
+                    ImGui::Text("Player->health = %f", *trove::get_player()->get_health());
+                }
+                if (trove::get_player()->get_energy_percent())
+                {
+                    ImGui::Text("Player->energy = %f", *trove::get_player()->get_energy_percent());
+                }
                 if (trove::get_player()->get_velocity())
                 {
                     ImGui::Text("Player->velocity = {%f, %f, %f}", trove::get_player()->get_velocity()->x,
