@@ -97,6 +97,34 @@ namespace rooLick::trove
         return cached;
     }
 
+    // TODO cleanup
+
+    inline float camera_smoothing_override = 0.2f; // 0.9f is default
+    inline std::optional<safetyhook::MidHook>& get_camera_smoothing_hook()
+    {
+        static std::optional<safetyhook::MidHook> cached;
+
+        if (!cached.has_value())
+        {
+            hat::scan_result scan_result =
+                hat::find_pattern(hat::compile_signature<"0F C6 C9 00 0F 59 CF 0F C6 C0 00 0F 59 C8">(), ".text",
+                                  hat::process::get_process_module());
+            if (scan_result.has_result())
+            {
+                auto hook = safetyhook::MidHook::create(
+                    reinterpret_cast<void*>(scan_result.get()),
+                    [](SafetyHookContext& ctx) { ctx.xmm0.f32[0] = camera_smoothing_override; },
+                    safetyhook::MidHook::Flags::StartDisabled);
+                if (hook.has_value())
+                {
+                    cached.emplace(std::move(hook.value()));
+                }
+            }
+        }
+
+        return cached;
+    }
+
     inline float movement_speed_override = 50.0f;
     inline std::optional<safetyhook::MidHook>& get_movement_speed_hook()
     {

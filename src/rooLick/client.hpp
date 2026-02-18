@@ -27,6 +27,9 @@ namespace rooLick::client
                                                          trove::get_infinite_flight()->toggle();
                                                          trove::get_jump_speed()->toggle();
                                                          trove::get_fast_water()->toggle();
+                                                         trove::get_camera_smoothing_hook()->enabled()
+                                                             ? trove::get_camera_smoothing_hook()->disable()
+                                                             : trove::get_camera_smoothing_hook()->enable();
                                                      },
                                                      input::event_type::on_pressed});
 
