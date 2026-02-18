@@ -36,6 +36,16 @@ namespace rooLick
             return utils::get_address(address, {0xFC, 0x2C, 0x0});
         }
 
+        static std::optional<entity> get_entity_from_node(const uintptr_t node)
+        {
+            uintptr_t actual_entity = utils::get_address(node, {0x10, 0xC4, 0x4});
+            if (actual_entity)
+            {
+                return std::optional<entity>(actual_entity);
+            }
+            return std::nullopt;
+        }
+
         void iterate_nodes(const std::function<void(uintptr_t)>& function)
         {
             if (!get_node_info())
@@ -60,10 +70,10 @@ namespace rooLick
         void iterate_entity_list(const std::function<void(entity)>& function)
         {
             iterate_nodes([&function](uintptr_t node) {
-                uintptr_t actual_entity = utils::get_address(node, {0x10, 0xC4, 0x4});
-                if (actual_entity)
+                auto entity = get_entity_from_node(node);
+                if (entity.has_value())
                 {
-                    function(entity(actual_entity));
+                    function(entity.value());
                 }
             });
         }

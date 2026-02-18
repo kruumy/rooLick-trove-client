@@ -1,6 +1,7 @@
 #pragma once
-#include "entity.hpp"
+#include "esp.hpp"
 #include "input.hpp"
+#include "node_browser.hpp"
 #include "trove.hpp"
 #include "world.hpp"
 #include <Xinput.h>
@@ -17,38 +18,6 @@
 
 namespace rooLick::client
 {
-    inline void draw_esp(uint32_t screen_width, uint32_t screen_height)
-    {
-        if (!trove::get_player().has_value() || !trove::get_world().has_value())
-            return;
-        glm::mat4* view_matrix = trove::get_player()->get_view_matrix();
-        if (!view_matrix)
-            return;
-
-        auto drawList = ImGui::GetBackgroundDrawList();
-
-        trove::get_world()->iterate_entity_list([&](entity ent) {
-            if (auto pos = ent.get_position())
-            {
-                glm::vec2 screen = rooLick::utils::world_to_screen(*pos, *view_matrix, screen_width, screen_height);
-
-                if (screen.x < 0.0f || screen.y < 0.0f)
-                    return;
-
-                float radius = 5.0f;
-                drawList->AddCircleFilled(ImVec2(screen.x, screen.y), radius, IM_COL32(255, 0, 0, 255), 32);
-
-                const char* name = ent.get_name();
-                if (name != nullptr)
-                {
-                    ImVec2 textSize = ImGui::CalcTextSize(name);
-                    ImVec2 textPos(screen.x - textSize.x * 0.5f, screen.y - radius - 5.0f - textSize.y);
-                    drawList->AddText(textPos, IM_COL32(0, 0, 0, 255), name);
-                }
-            }
-        });
-    }
-
     inline void init()
     {
         input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_DPAD_UP,
@@ -148,10 +117,19 @@ namespace rooLick::client
                 uint32_t screen_width = 0x0;
                 uint32_t screen_height = 0x0;
                 runtime->get_screenshot_width_and_height(&screen_width, &screen_height);
-                draw_esp(screen_width, screen_height);
+                esp::draw(screen_width, screen_height);
                 ImGui::Separator();
                 ImGui::Text("OSD render time: %.3f ms", ms);
             }
+        });
+
+        reshade::register_overlay(nullptr, [](reshade::api::effect_runtime* runtime) {
+            static bool node_browser_open = false;
+            if (ImGui::Button("Node Browser"))
+                node_browser_open = !node_browser_open;
+
+            if (node_browser_open)
+                node_browser::draw(&node_browser_open);
         });
 
         reshade::log::message(reshade::log::level::debug, "Initialization done!");
