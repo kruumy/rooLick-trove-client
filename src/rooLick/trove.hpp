@@ -207,6 +207,7 @@ namespace rooLick::trove
 
         if (!cached.has_value())
         {
+            // backup if below breaks noclip {75 38 8B 43 08} xmm5 is pos
             hat::scan_result hook_address_unoffsetted_scan = hat::find_pattern(
                 hat::compile_signature<"FF 50 14 8B 53 18">(), ".text", hat::process::get_process_module());
             hat::scan_result eip_address_scan =
@@ -240,5 +241,8 @@ namespace rooLick::trove
 
         return cached;
     }
+
+    // OnEntitySpawn?       55 8B EC 83 EC 28 33 D2
+    // SpawnEntity?         55 8B EC 83 E4 F0 81 EC ? ? ? ? 56 57 8B F9 8B 4F 58 8B 01
 
 } // namespace rooLick::trove
