@@ -63,7 +63,7 @@ namespace rooLick
                         function(addr);
                     }
                     addr = addressNext & 0xFFFFFFFE;
-                } while ((addressNext & 0xFFFFFFFE) != 0);
+                } while (addr);
             }
         }
 
