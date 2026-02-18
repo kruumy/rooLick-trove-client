@@ -1,16 +1,17 @@
 #pragma once
-#include "libhat/process.hpp"
 #include "patch.hpp"
 #include "player.hpp"
-#include "safetyhook/mid_hook.hpp"
 #include "utils.hpp"
 #include "world.hpp"
 #include <cstdint>
+#include <glm/vec3.hpp>
 #include <libhat.hpp>
+#include <libhat/process.hpp>
 #include <libhat/scanner.hpp>
 #include <libloaderapi.h>
 #include <optional>
 #include <safetyhook.hpp>
+#include <safetyhook/mid_hook.hpp>
 #include <synchapi.h>
 
 namespace rooLick::trove
@@ -96,7 +97,7 @@ namespace rooLick::trove
         return cached;
     }
 
-    inline float movement_speed_override = 4.0f;
+    inline float movement_speed_override = 50.0f;
     inline std::optional<safetyhook::MidHook>& get_movement_speed_hook()
     {
         static std::optional<safetyhook::MidHook> cached;
@@ -170,6 +171,45 @@ namespace rooLick::trove
                 }
             }
         }
+        return cached;
+    }
+    inline std::optional<safetyhook::MidHook>& get_player_noclip()
+    {
+        static std::optional<safetyhook::MidHook> cached;
+
+        if (!cached.has_value())
+        {
+            hat::scan_result hook_address_unoffsetted_scan = hat::find_pattern(
+                hat::compile_signature<"FF 50 14 8B 53 18">(), ".text", hat::process::get_process_module());
+            hat::scan_result eip_address_scan =
+                hat::find_pattern(hat::compile_signature<"0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0">(), ".text",
+                                  hat::process::get_process_module());
+
+            if (hook_address_unoffsetted_scan.has_result() && eip_address_scan.has_result())
+            {
+                uintptr_t hook_address = reinterpret_cast<uintptr_t>(hook_address_unoffsetted_scan.get()) + 0x3;
+                static uintptr_t eip_address = reinterpret_cast<uintptr_t>(eip_address_scan.get());
+                auto hook = safetyhook::MidHook::create(
+                    hook_address,
+                    [](SafetyHookContext& ctx) {
+                        auto player = trove::get_player();
+                        if (player && player->get_position())
+                        {
+                            if (glm::distance(glm::vec3(ctx.xmm5.f32[0], ctx.xmm5.f32[1], ctx.xmm5.f32[2]),
+                                              *player->get_position()) <= 1.5f)
+                            {
+                                ctx.eip = eip_address;
+                            }
+                        }
+                    },
+                    safetyhook::MidHook::Flags::StartDisabled);
+                if (hook.has_value())
+                {
+                    cached.emplace(std::move(hook.value()));
+                }
+            }
+        }
+
         return cached;
     }
 

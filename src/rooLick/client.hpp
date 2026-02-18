@@ -26,7 +26,6 @@ namespace rooLick::client
                                                          trove::get_bypass()->toggle();
                                                          trove::get_infinite_flight()->toggle();
                                                          trove::get_jump_speed()->toggle();
-                                                         trove::get_noclip_camera()->toggle();
                                                          trove::get_fast_water()->toggle();
                                                      },
                                                      input::event_type::on_pressed});
@@ -35,19 +34,37 @@ namespace rooLick::client
                                                      []() {
                                                          if (trove::get_jump_speed()->get_state())
                                                          {
-                                                             trove::movement_speed_override = 50.0f;
-                                                             trove::get_movement_speed_hook()->enable();
-                                                             trove::get_noclip()->enable();
+                                                             if (trove::get_movement_speed_hook().has_value())
+                                                                 trove::get_movement_speed_hook()->enable();
+
+                                                             if (trove::get_player_noclip().has_value())
+                                                                 trove::get_player_noclip()->enable();
+
+                                                             if (trove::get_noclip_camera().has_value())
+                                                                 trove::get_noclip_camera()->enable();
                                                          }
                                                      },
                                                      input::event_type::on_pressed});
         input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
                                                      []() {
-                                                         trove::get_movement_speed_hook()->disable();
-                                                         trove::get_noclip()->disable();
-                                                         trove::get_player()->get_velocity()->x = 0.0f;
-                                                         trove::get_player()->get_velocity()->y = 0.0f;
-                                                         trove::get_player()->get_velocity()->z = 0.0f;
+                                                         if (trove::get_jump_speed()->get_state())
+                                                         {
+                                                             if (trove::get_movement_speed_hook().has_value())
+                                                                 trove::get_movement_speed_hook()->disable();
+
+                                                             if (trove::get_player_noclip().has_value())
+                                                                 trove::get_player_noclip()->disable();
+
+                                                             if (trove::get_player() &&
+                                                                 trove::get_player()->get_velocity())
+                                                             {
+                                                                 trove::get_player()->get_velocity()->x = 0.0f;
+                                                                 trove::get_player()->get_velocity()->y = 0.0f;
+                                                                 trove::get_player()->get_velocity()->z = 0.0f;
+                                                             }
+                                                             if (trove::get_noclip_camera().has_value())
+                                                                 trove::get_noclip_camera()->disable();
+                                                         }
                                                      },
                                                      input::event_type::on_released});
 
@@ -55,7 +72,6 @@ namespace rooLick::client
                                                      []() {
                                                          if (trove::get_jump_speed()->get_state())
                                                          {
-                                                             trove::movement_speed_override = 50.0f;
                                                              trove::get_movement_speed_hook()->enable();
                                                          }
                                                      },
