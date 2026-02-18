@@ -39,7 +39,9 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID)
         CreateThread(
             nullptr, 0,
             [](LPVOID) -> DWORD {
+#ifndef NDEBUG
                 detach_debugger();
+#endif
                 rooLick::client::init();
                 return 0;
             },
