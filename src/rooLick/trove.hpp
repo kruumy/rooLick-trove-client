@@ -224,7 +224,7 @@ namespace rooLick::trove
                         if (player && player->get_position())
                         {
                             if (glm::distance(glm::vec3(ctx.xmm5.f32[0], ctx.xmm5.f32[1], ctx.xmm5.f32[2]),
-                                              *player->get_position()) <= 1.5f)
+                                              *player->get_position()) <= 3.0f)
                             {
                                 ctx.eip = eip_address;
                             }
