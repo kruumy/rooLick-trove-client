@@ -1,11 +1,9 @@
 #pragma once
 #include <Windows.h>
-#include <cstddef>
-#include <cstdint>
 #include <glm/matrix.hpp>
 #include <glm/vec2.hpp>
-#include <vector>
-#include <winbase.h>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 
 namespace rooLick::utils
 {

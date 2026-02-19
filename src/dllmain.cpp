@@ -1,7 +1,5 @@
-
 #include "rooLick/client.hpp"
 #include <processthreadsapi.h>
-#include <reshade.hpp>
 #include <windows.h>
 #include <winternl.h>
 

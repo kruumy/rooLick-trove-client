@@ -3,17 +3,8 @@
 #include "input.hpp"
 #include "node_browser.hpp"
 #include "trove.hpp"
-#include "world.hpp"
-#include <Xinput.h>
 #include <chrono>
-#include <consoleapi.h>
-#include <cstdint>
-#include <glm/glm.hpp>
-#include <glm/gtc/constants.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/vec3.hpp>
 #include <imgui.h>
-#include <minwindef.h>
 #include <reshade.hpp>
 
 namespace rooLick::client

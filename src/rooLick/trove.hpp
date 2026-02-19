@@ -1,18 +1,10 @@
 #pragma once
 #include "patch.hpp"
 #include "player.hpp"
-#include "utils.hpp"
 #include "world.hpp"
-#include <cstdint>
-#include <glm/vec3.hpp>
 #include <libhat.hpp>
-#include <libhat/process.hpp>
-#include <libhat/scanner.hpp>
-#include <libloaderapi.h>
 #include <optional>
 #include <safetyhook.hpp>
-#include <safetyhook/mid_hook.hpp>
-#include <synchapi.h>
 
 namespace rooLick::trove
 {

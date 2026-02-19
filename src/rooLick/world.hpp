@@ -1,15 +1,9 @@
 #pragma once
 #include "entity.hpp"
 #include "external_object.hpp"
-#include "glm/ext/vector_float3.hpp"
 #include "utils.hpp"
-#include <basetsd.h>
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
-#include <glm/vec3.hpp>
 #include <optional>
-#include <processthreadsapi.h>
+
 
 namespace rooLick
 {

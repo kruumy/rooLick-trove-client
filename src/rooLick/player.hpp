@@ -1,9 +1,7 @@
 #pragma once
-
 #include "external_object.hpp"
-#include "glm/fwd.hpp"
 #include "utils.hpp"
-#include <glm/mat4x4.hpp>
+#include <glm/matrix.hpp>
 #include <glm/vec3.hpp>
 
 namespace rooLick

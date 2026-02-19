@@ -1,9 +1,4 @@
 #pragma once
-#include "libhat/memory.hpp"
-#include "libhat/memory_protector.hpp"
-#include <Windows.h>
-#include <cstdint>
-#include <cstring>
 #include <libhat.hpp>
 #include <vector>
 

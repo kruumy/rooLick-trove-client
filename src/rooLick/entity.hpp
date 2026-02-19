@@ -1,6 +1,5 @@
 #pragma once
 #include "external_object.hpp"
-#include "glm/ext/vector_float3.hpp"
 #include "utils.hpp"
 #include <glm/vec3.hpp>
 
