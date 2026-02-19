@@ -28,7 +28,21 @@ namespace rooLick::utils
         }
         return addr;
     }
+    // TODO
+    inline uintptr_t new_get_address(uintptr_t addr, const std::vector<uintptr_t>& offsets)
+    {
+        if (!addr || offsets.empty())
+            return addr;
 
+        for (size_t i = 0; i + 1 < offsets.size(); ++i)
+        {
+            addr = *reinterpret_cast<uintptr_t*>(addr + offsets[i]);
+            if (!addr)
+                return 0;
+        }
+
+        return addr + offsets.back();
+    }
     inline glm::vec2 world_to_screen(const glm::vec3& worldPos, const glm::mat4& viewProj, int width, int height)
     {
         glm::vec4 clipSpace = viewProj * glm::vec4(worldPos, 1.0f);

@@ -1,5 +1,6 @@
 #pragma once
 #include "trove.hpp"
+#include "world.hpp"
 #include <imgui.h>
 #include <reshade.hpp>
 
@@ -19,9 +20,6 @@ namespace rooLick::esp
             if (auto pos = ent.get_position())
             {
                 glm::vec2 screen = rooLick::utils::world_to_screen(*pos, *view_matrix, screen_width, screen_height);
-
-                if (screen.x < 0.0f || screen.y < 0.0f)
-                    return;
 
                 float radius = 5.0f;
                 drawList->AddCircleFilled(ImVec2(screen.x, screen.y), radius, IM_COL32(255, 0, 0, 255), 32);
