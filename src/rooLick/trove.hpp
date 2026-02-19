@@ -242,7 +242,7 @@ namespace rooLick::trove
         return cached;
     }
 
-    // OnEntitySpawn?       55 8B EC 83 EC 28 33 D2
-    // SpawnEntity?         55 8B EC 83 E4 F0 81 EC ? ? ? ? 56 57 8B F9 8B 4F 58 8B 01
+    // PlayEntitySpawnSound?         55 8B EC 83 E4 F0 81 EC ? ? ? ? 56 57 8B F9 8B 4F 58 8B 01
+    // ^returning early here makes a lot of audio not play mainly enemy death
 
 } // namespace rooLick::trove
