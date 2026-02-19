@@ -1,9 +1,11 @@
 #pragma once
 #include <Windows.h>
+#include <cstdint>
 #include <glm/matrix.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
+#include <winbase.h>
 
 namespace rooLick::utils
 {
@@ -36,9 +38,10 @@ namespace rooLick::utils
 
         for (size_t i = 0; i + 1 < offsets.size(); ++i)
         {
-            addr = *reinterpret_cast<uintptr_t*>(addr + offsets[i]);
-            if (!addr)
+            uintptr_t* to_read = reinterpret_cast<uintptr_t*>(addr + offsets[i]);
+            if (IsBadReadPtr(to_read, sizeof(to_read)))
                 return 0;
+            addr = *to_read;
         }
 
         return addr + offsets.back();
