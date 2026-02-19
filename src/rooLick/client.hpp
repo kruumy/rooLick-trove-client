@@ -134,12 +134,14 @@ namespace rooLick::client
                 ImGui::Text("World* = 0x%X", trove::get_world()->address);
                 ImGui::Text("World->player_count = %d", trove::get_world()->get_player_count());
 
-                auto end = std::chrono::high_resolution_clock::now();
-                double ms = std::chrono::duration<double, std::milli>(end - start).count();
                 uint32_t screen_width = 0x0;
                 uint32_t screen_height = 0x0;
                 runtime->get_screenshot_width_and_height(&screen_width, &screen_height);
                 esp::draw(screen_width, screen_height);
+
+                auto end = std::chrono::high_resolution_clock::now();
+                double ms = std::chrono::duration<double, std::milli>(end - start).count();
+
                 ImGui::Separator();
                 ImGui::Text("OSD render time: %.3f ms", ms);
             }
