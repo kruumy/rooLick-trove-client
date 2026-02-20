@@ -13,15 +13,15 @@ namespace rooLick
         }
         inline glm::vec3* get_position()
         {
-            return reinterpret_cast<glm::vec3*>(utils::get_address<0x58, 0xC4, 0x4, 0x80>(address));
+            return reinterpret_cast<glm::vec3*>(utils::get_address<0xC4, 0x4, 0x80>(address + 0x58));
         }
         inline const char* get_name()
         {
-            return reinterpret_cast<const char*>(utils::get_address<0x58, 0x64, 0x0>(address));
+            return reinterpret_cast<const char*>(utils::get_address<0x64, 0x0>(address + 0x58));
         }
         inline uint32_t* get_level()
         {
-            return reinterpret_cast<uint32_t*>(utils::get_address<0x58, 0xC4, 0x54, 0x120>(address));
+            return reinterpret_cast<uint32_t*>(utils::get_address<0xC4, 0x54, 0x120>(address + 0x58));
         }
         // deep_pointer<double> health{address, {0x58, 0xC4, 0x84, 0x80}};
     };

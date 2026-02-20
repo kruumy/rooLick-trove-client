@@ -1,4 +1,5 @@
 #pragma once
+#include "entity.hpp"
 #include "patch.hpp"
 #include "player.hpp"
 #include "world.hpp"
@@ -117,36 +118,6 @@ namespace rooLick::trove
         return cached;
     }
 
-    inline float movement_speed_override = 50.0f;
-    inline std::optional<safetyhook::MidHook>& get_movement_speed_hook()
-    {
-        static std::optional<safetyhook::MidHook> cached;
-
-        if (!cached.has_value())
-        {
-            hat::scan_result result = hat::find_pattern(
-                hat::compile_signature<
-                    "D8 0D ?? ?? ?? ?? D9 5D FC 74 ?? F3 0F 10 86 ?? ?? ?? ?? F3 0F 59 45 FC F3 0F 11 45 FC">(),
-                ".text", hat::process::get_process_module());
-            if (result.has_result())
-            {
-                uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x9;
-                auto hook = safetyhook::MidHook::create(
-                    reinterpret_cast<void*>(offseted_result),
-                    [](SafetyHookContext& ctx) {
-                        std::memcpy(reinterpret_cast<void*>(ctx.ebp - 4), &movement_speed_override, sizeof(float));
-                    },
-                    safetyhook::MidHook::Flags::StartDisabled);
-                if (hook.has_value())
-                {
-                    cached.emplace(std::move(hook.value()));
-                }
-            }
-        }
-
-        return cached;
-    }
-
     inline std::optional<player>& get_player()
     {
         static std::optional<player> cached;
@@ -219,6 +190,42 @@ namespace rooLick::trove
                             {
                                 ctx.eip = eip_address;
                             }
+                        }
+                    },
+                    safetyhook::MidHook::Flags::StartDisabled);
+                if (hook.has_value())
+                {
+                    cached.emplace(std::move(hook.value()));
+                }
+            }
+        }
+
+        return cached;
+    }
+
+    inline float movement_speed_override = 50.0f;
+    inline std::optional<safetyhook::MidHook>& get_movement_speed_hook()
+    {
+        static std::optional<safetyhook::MidHook> cached;
+
+        if (!cached.has_value())
+        {
+            hat::scan_result result = hat::find_pattern(
+                hat::compile_signature<
+                    "D8 0D ?? ?? ?? ?? D9 5D FC 74 ?? F3 0F 10 86 ?? ?? ?? ?? F3 0F 59 45 FC F3 0F 11 45 FC">(),
+                ".text", hat::process::get_process_module());
+            if (result.has_result())
+            {
+                uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x9;
+                auto hook = safetyhook::MidHook::create(
+                    reinterpret_cast<void*>(offseted_result),
+                    [](SafetyHookContext& ctx) {
+                        entity ent(ctx.esi);
+                        if (ent.get_position() && trove::get_player() && trove::get_player()->get_position())
+                        {
+                            if (*ent.get_position() == *trove::get_player()->get_position())
+                                std::memcpy(reinterpret_cast<void*>(ctx.ebp - 4), &movement_speed_override,
+                                            sizeof(float));
                         }
                     },
                     safetyhook::MidHook::Flags::StartDisabled);
