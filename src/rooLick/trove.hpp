@@ -159,7 +159,7 @@ namespace rooLick::trove
                 hat::process::get_process_module());
             if (result.has_result())
             {
-                uintptr_t player_addr = utils::get_address(reinterpret_cast<uintptr_t>(result.get()) + 0x14, {0x0});
+                uintptr_t player_addr = utils::get_address<0x0>(reinterpret_cast<uintptr_t>(result.get()) + 0x14);
                 if (player_addr)
                 {
                     cached.emplace(player_addr);
@@ -183,7 +183,7 @@ namespace rooLick::trove
             if (result.has_result())
             {
                 uintptr_t offseted_result = reinterpret_cast<uintptr_t>(result.get()) + 0x0A;
-                uintptr_t world_addr = utils::get_address(offseted_result, {0x0});
+                uintptr_t world_addr = utils::get_address<0x0>(offseted_result);
                 if (world_addr)
                 {
                     cached.emplace(world_addr);

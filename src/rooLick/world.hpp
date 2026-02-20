@@ -22,17 +22,17 @@ namespace rooLick
 
         inline const node_info* get_node_info()
         {
-            return reinterpret_cast<node_info*>(utils::get_address(address, {0x7C}));
+            return reinterpret_cast<node_info*>(utils::get_address<0x7C>(address));
         }
 
         inline uint32_t get_player_count()
         {
-            return utils::get_address(address, {0xFC, 0x2C, 0x0});
+            return utils::get_address<0xFC, 0x2C, 0x0>(address);
         }
 
         static std::optional<entity> get_entity_from_node(const uintptr_t node)
         {
-            uintptr_t actual_entity = utils::get_address(node + 0x10, {0xC4, 0x4});
+            uintptr_t actual_entity = utils::get_address<0xC4, 0x4>(node + 0x10);
             if (actual_entity)
             {
                 return std::optional<entity>(actual_entity);
