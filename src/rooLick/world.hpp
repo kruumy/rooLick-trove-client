@@ -32,7 +32,7 @@ namespace rooLick
 
         static std::optional<entity> get_entity_from_node(const uintptr_t node)
         {
-            uintptr_t actual_entity = utils::new_get_address(node, {0x10, 0xC4, 0x4, 0x0});
+            uintptr_t actual_entity = utils::get_address(node + 0x10, {0xC4, 0x4});
             if (actual_entity)
             {
                 return std::optional<entity>(actual_entity);
