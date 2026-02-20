@@ -171,9 +171,9 @@ namespace rooLick::trove
             // backup if below breaks noclip {75 38 8B 43 08} xmm5 is pos
             hat::scan_result hook_address_unoffsetted_scan = hat::find_pattern(
                 hat::compile_signature<"FF 50 14 8B 53 18">(), ".text", hat::process::get_process_module());
-            hat::scan_result eip_address_scan =
-                hat::find_pattern(hat::compile_signature<"0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0">(), ".text",
-                                  hat::process::get_process_module());
+            hat::scan_result eip_address_scan = hat::find_pattern(
+                hat::compile_signature<"0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0">(), ".text",
+                hat::process::get_process_module()); // ebp here might be entity? TODO better noclip player detection
 
             if (hook_address_unoffsetted_scan.has_result() && eip_address_scan.has_result())
             {
