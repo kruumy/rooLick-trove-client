@@ -132,7 +132,10 @@ namespace rooLick::client
             {
                 auto start = std::chrono::high_resolution_clock::now();
                 ImGui::Text("World* = 0x%X", trove::get_world()->address);
-                ImGui::Text("World->player_count = %d", trove::get_world()->get_player_count());
+                if (trove::get_world()->get_player_count())
+                {
+                    ImGui::Text("World->player_count = %d", *trove::get_world()->get_player_count());
+                }
 
                 uint32_t screen_width = 0x0;
                 uint32_t screen_height = 0x0;

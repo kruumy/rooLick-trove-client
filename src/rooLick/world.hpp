@@ -25,9 +25,9 @@ namespace rooLick
             return reinterpret_cast<node_info*>(utils::get_address<0x7C>(address));
         }
 
-        inline uint32_t get_player_count()
+        inline uint32_t* get_player_count()
         {
-            return utils::get_address<0xFC, 0x2C, 0x0>(address);
+            return reinterpret_cast<uint32_t*>(utils::get_address<0xFC, 0x2C>(address));
         }
 
         static std::optional<entity> get_entity_from_node(const uintptr_t node)
