@@ -10,7 +10,7 @@
 
 namespace rooLick::utils
 {
-    inline constexpr uintptr_t safe_deref(uintptr_t addr)
+    inline uintptr_t safe_deref(uintptr_t addr)
     {
         if (!addr || IsBadReadPtr(reinterpret_cast<void*>(addr), sizeof(uintptr_t)))
             return 0;
@@ -23,7 +23,8 @@ namespace rooLick::utils
         uintptr_t addr = base;
         (((addr = safe_deref(addr)) ? (addr += offsets) : 0), ...);
 
-        if (!addr || IsBadReadPtr(reinterpret_cast<void*>(addr), sizeof(uintptr_t))) // TODO test using cached VirtualQuery instead
+        if (!addr || IsBadReadPtr(reinterpret_cast<void*>(addr),
+                                  sizeof(uintptr_t))) // TODO test using cached VirtualQuery instead
             return 0;
 
         return addr;
