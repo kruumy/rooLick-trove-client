@@ -31,8 +31,8 @@ namespace rooLick::client
                                                              if (trove::get_movement_speed_hook().has_value())
                                                                  trove::get_movement_speed_hook()->enable();
 
-                                                             if (trove::get_player_noclip().has_value())
-                                                                 trove::get_player_noclip()->enable();
+                                                             if (trove::get_noclip().has_value())
+                                                                 trove::get_noclip()->enable();
 
                                                              if (trove::get_noclip_camera().has_value())
                                                                  trove::get_noclip_camera()->enable();
@@ -46,8 +46,8 @@ namespace rooLick::client
                                                              if (trove::get_movement_speed_hook().has_value())
                                                                  trove::get_movement_speed_hook()->disable();
 
-                                                             if (trove::get_player_noclip().has_value())
-                                                                 trove::get_player_noclip()->disable();
+                                                             if (trove::get_noclip().has_value())
+                                                                 trove::get_noclip()->disable();
 
                                                              if (trove::get_player() &&
                                                                  trove::get_player()->get_velocity())

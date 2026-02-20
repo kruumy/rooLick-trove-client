@@ -20,16 +20,6 @@ namespace rooLick::trove
         }
     }
 
-    inline std::optional<patch>& get_noclip()
-    {
-        static std::optional<patch> cached;
-        if (!cached.has_value())
-        {
-            make_patch<"0F ?? F0 05 00 00 0F 28 45 E0 0F 28 65 D0">({0x0F, 0x87}, cached);
-        }
-        return cached;
-    }
-
     inline std::optional<patch>& get_bypass()
     {
         static std::optional<patch> cached;
@@ -162,7 +152,7 @@ namespace rooLick::trove
         }
         return cached;
     }
-    inline std::optional<safetyhook::MidHook>& get_player_noclip()
+    inline std::optional<safetyhook::MidHook>& get_noclip()
     {
         static std::optional<safetyhook::MidHook> cached;
 
