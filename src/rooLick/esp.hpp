@@ -25,14 +25,11 @@ namespace rooLick::esp
                     screen.y > static_cast<float>(screen_height))
                     return;
 
-                float radius = 5.0f;
-                drawList->AddCircleFilled(ImVec2(screen.x, screen.y), radius, IM_COL32(255, 0, 0, 255), 32);
-
                 const char* name = ent.get_name();
                 if (name != nullptr)
                 {
                     ImVec2 textSize = ImGui::CalcTextSize(name);
-                    ImVec2 textPos(screen.x - textSize.x * 0.5f, screen.y - radius - 5.0f - textSize.y);
+                    ImVec2 textPos(screen.x - textSize.x * 0.5f, screen.y - 5.0f - textSize.y);
                     drawList->AddText(textPos, IM_COL32(0, 0, 0, 255), name);
                 }
             }
