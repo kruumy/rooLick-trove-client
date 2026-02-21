@@ -2,6 +2,7 @@
 #include "external_object.hpp"
 #include "utils.hpp"
 #include <glm/vec3.hpp>
+#include <string_view>
 
 namespace rooLick
 {
@@ -26,6 +27,17 @@ namespace rooLick
         inline double* get_health()
         {
             return reinterpret_cast<double*>(utils::get_address<0xC4, 0x84, 0x80>(address + 0x58));
+        }
+
+        inline bool is_chest()
+        {
+            const char* name = get_name();
+            return name && std::string_view(name).starts_with("chest_quest");
+        }
+        inline bool is_skull()
+        {
+            const char* name = get_name();
+            return name && std::string_view(name).starts_with("quest_assault_trigger");
         }
     };
 } // namespace rooLick

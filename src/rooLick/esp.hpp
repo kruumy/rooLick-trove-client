@@ -25,6 +25,11 @@ namespace rooLick::esp
                     screen.y > static_cast<float>(screen_height))
                     return;
 
+                if (ent.is_chest())
+                    drawList->AddCircleFilled(ImVec2(screen.x, screen.y), 15.0f, ImColor(255, 255, 0));
+                else if (ent.is_skull())
+                    drawList->AddCircleFilled(ImVec2(screen.x, screen.y), 15.0f, ImColor(0, 0, 255));
+
                 const char* name = ent.get_name();
                 if (name != nullptr)
                 {
