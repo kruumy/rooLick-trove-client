@@ -47,6 +47,10 @@ namespace rooLick::node_browser
                 {
                     ImGui::Text("Entity Level: %d", *entity->get_level());
                 }
+                if (entity->get_health())
+                {
+                    ImGui::Text("Entity Health: %f", *entity->get_health());
+                }
             }
             ImGui::TreePop();
         }

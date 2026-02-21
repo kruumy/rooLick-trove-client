@@ -23,6 +23,9 @@ namespace rooLick
         {
             return reinterpret_cast<uint32_t*>(utils::get_address<0xC4, 0x54, 0x120>(address + 0x58));
         }
-        // deep_pointer<double> health{address, {0x58, 0xC4, 0x84, 0x80}};
+        inline double* get_health()
+        {
+            return reinterpret_cast<double*>(utils::get_address<0xC4, 0x84, 0x80>(address + 0x58));
+        }
     };
 } // namespace rooLick
