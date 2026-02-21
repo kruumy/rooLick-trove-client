@@ -10,9 +10,25 @@
 
 namespace rooLick::utils
 {
+    inline constexpr bool looks_like_pointer(uintptr_t v)
+    {
+        constexpr uintptr_t LOW_PTR = 0x10000;
+#if defined(_WIN64)
+        constexpr uintptr_t HI_PTR = 0x00007FFFFFFFFFFF;
+#else
+        constexpr uintptr_t HI_PTR = 0x7FFFFFFF;
+#endif
+        return (v - LOW_PTR) <= (HI_PTR - LOW_PTR);
+    }
+
+    inline bool IsBadReadPtrFast(uintptr_t lp)
+    {
+        return !looks_like_pointer(lp) || IsBadReadPtr(reinterpret_cast<void*>(lp), sizeof(uintptr_t));
+    }
+
     inline uintptr_t safe_deref(uintptr_t addr)
     {
-        if (!addr || IsBadReadPtr(reinterpret_cast<void*>(addr), sizeof(uintptr_t)))
+        if (!addr || IsBadReadPtrFast(addr))
             return 0;
         uintptr_t pointed_to = *reinterpret_cast<uintptr_t*>(addr);
         return pointed_to ? pointed_to : 0;
@@ -23,8 +39,7 @@ namespace rooLick::utils
         uintptr_t addr = base;
         (((addr = safe_deref(addr)) ? (addr += offsets) : 0), ...);
 
-        if (!addr || IsBadReadPtr(reinterpret_cast<void*>(addr),
-                                  sizeof(uintptr_t))) // TODO test using cached VirtualQuery instead
+        if (!addr || IsBadReadPtrFast(addr))
             return 0;
 
         return addr;
