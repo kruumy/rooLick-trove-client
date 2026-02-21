@@ -90,6 +90,7 @@ namespace rooLick::client
         reshade::log::message(reshade::log::level::debug, "Binds loaded!");
 
         reshade::register_overlay("OSD", [](reshade::api::effect_runtime* runtime) {
+            auto start = std::chrono::high_resolution_clock::now();
             if (trove::get_player().has_value())
             {
                 ImGui::Text("Player* = 0x%X", trove::get_player()->address);
@@ -130,7 +131,7 @@ namespace rooLick::client
             }
             if (trove::get_world().has_value())
             {
-                auto start = std::chrono::high_resolution_clock::now();
+
                 ImGui::Text("World* = 0x%X", trove::get_world()->address);
                 if (trove::get_world()->get_player_count())
                 {
