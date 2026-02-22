@@ -1,6 +1,7 @@
 #pragma once
 #include "external_object.hpp"
 #include "utils.hpp"
+#include <cstdint>
 #include <glm/vec3.hpp>
 #include <string_view>
 
@@ -12,29 +13,30 @@ namespace rooLick
         explicit entity(uintptr_t address) : external_object(address)
         {
         }
-        inline glm::vec3* get_position()
+
+        inline glm::vec3* get_position() const
         {
             return reinterpret_cast<glm::vec3*>(utils::get_address<0xC4, 0x4, 0x80>(address + 0x58));
         }
-        inline const char* get_name()
+        inline const char* get_name() const
         {
             return reinterpret_cast<const char*>(utils::get_address<0x64, 0x0>(address + 0x58));
         }
-        inline uint32_t* get_level()
+        inline uint32_t* get_level() const
         {
             return reinterpret_cast<uint32_t*>(utils::get_address<0xC4, 0x54, 0x120>(address + 0x58));
         }
-        inline double* get_health()
+        inline double* get_health() const
         {
             return reinterpret_cast<double*>(utils::get_address<0xC4, 0x84, 0x80>(address + 0x58));
         }
 
-        inline bool is_chest()
+        inline bool is_chest() const
         {
             const char* name = get_name();
             return name && std::string_view(name).starts_with("chest_quest");
         }
-        inline bool is_skull()
+        inline bool is_skull() const
         {
             const char* name = get_name();
             return name && std::string_view(name).starts_with("quest_assault_trigger");

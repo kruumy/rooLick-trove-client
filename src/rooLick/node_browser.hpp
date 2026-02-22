@@ -1,6 +1,6 @@
 #pragma once
+#include "entity.hpp"
 #include "trove.hpp"
-#include <cstdint>
 #include <imgui.h>
 #include <optional>
 #include <reshade.hpp>
@@ -8,14 +8,13 @@
 
 namespace rooLick::node_browser
 {
-    inline void draw_node(uintptr_t node, const std::string_view& filter)
+    inline void draw_node(const entity& ent, const std::string_view& filter)
     {
         if (!filter.empty())
         {
-            std::optional<entity> ent = world::get_entity_from_node(node);
-            if (ent.has_value() && ent->get_name())
+            if (ent.get_name())
             {
-                std::string_view name{ent->get_name()};
+                std::string_view name{ent.get_name()};
                 if (!name.contains(filter))
                     return;
             }
@@ -25,32 +24,26 @@ namespace rooLick::node_browser
             }
         }
 
-        ImGui::PushID(reinterpret_cast<void*>(node));
+        ImGui::PushID(ent.address);
 
-        if (ImGui::TreeNodeEx(reinterpret_cast<void*>(node), ImGuiTreeNodeFlags_DefaultOpen, "Node: %X", node))
+        if (ImGui::TreeNodeEx(&ent.address, ImGuiTreeNodeFlags_DefaultOpen, "Entity: %X", ent.address))
         {
-            std::optional<entity> entity = world::get_entity_from_node(node);
-
-            if (entity.has_value())
+            if (ent.get_name())
             {
-                ImGui::Text("Entity Address: %X", entity->address);
-                if (entity->get_name())
-                {
-                    ImGui::Text("Entity Name: %s", entity->get_name());
-                }
-                if (entity->get_position())
-                {
-                    const auto pos = entity->get_position();
-                    ImGui::Text("Entity Position: {%f, %f, %f}", pos->x, pos->y, pos->z);
-                }
-                if (entity->get_level())
-                {
-                    ImGui::Text("Entity Level: %d", *entity->get_level());
-                }
-                if (entity->get_health())
-                {
-                    ImGui::Text("Entity Health: %f", *entity->get_health());
-                }
+                ImGui::Text("Entity Name: %s", ent.get_name());
+            }
+            if (ent.get_position())
+            {
+                const auto pos = ent.get_position();
+                ImGui::Text("Entity Position: {%f, %f, %f}", pos->x, pos->y, pos->z);
+            }
+            if (ent.get_level())
+            {
+                ImGui::Text("Entity Level: %d", *ent.get_level());
+            }
+            if (ent.get_health())
+            {
+                ImGui::Text("Entity Health: %f", *ent.get_health());
             }
             ImGui::TreePop();
         }
@@ -74,7 +67,10 @@ namespace rooLick::node_browser
             auto world_ptr = trove::get_world();
             if (world_ptr)
             {
-                world_ptr->iterate_nodes([&](uintptr_t node) { draw_node(node, filter); });
+                for (const auto& ent : world_ptr->get_entity_list())
+                {
+                    draw_node(ent, filter);
+                }
             }
             ImGui::EndChild();
         }

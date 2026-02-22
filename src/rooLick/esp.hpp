@@ -16,14 +16,15 @@ namespace rooLick::esp
 
         auto drawList = ImGui::GetBackgroundDrawList();
 
-        trove::get_world()->iterate_entity_list([&](entity ent) {
-            if (auto pos = ent.get_position())
+        for (const auto& ent : trove::get_world()->get_entity_list())
+        {
+            if (glm::vec3* pos = ent.get_position())
             {
                 glm::vec2 screen = rooLick::utils::world_to_screen(*pos, *view_matrix, screen_width, screen_height);
 
                 if (screen.x < 0.0f || screen.y < 0.0f || screen.x > static_cast<float>(screen_width) ||
                     screen.y > static_cast<float>(screen_height))
-                    return;
+                    continue;
 
                 if (ent.is_chest())
                     drawList->AddCircleFilled(ImVec2(screen.x, screen.y), 15.0f, ImColor(255, 255, 0));
@@ -38,6 +39,6 @@ namespace rooLick::esp
                     drawList->AddText(textPos, IM_COL32(0, 0, 0, 255), name);
                 }
             }
-        });
+        }
     }
 } // namespace rooLick::esp

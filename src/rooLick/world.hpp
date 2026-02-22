@@ -2,8 +2,10 @@
 #include "entity.hpp"
 #include "external_object.hpp"
 #include "utils.hpp"
+#include <chrono>
 #include <optional>
 #include <processthreadsapi.h>
+#include <vector>
 
 namespace rooLick
 {
@@ -30,46 +32,16 @@ namespace rooLick
             return reinterpret_cast<uint32_t*>(utils::get_address<0xFC, 0x2C>(address));
         }
 
-        static std::optional<entity> get_entity_from_node(const uintptr_t node)
+        inline std::vector<entity>& get_entity_list()
         {
-            uintptr_t actual_entity = utils::get_address<0xC4, 0x4, 0x0>(node + 0x10);
-            if (actual_entity)
+            auto now = std::chrono::steady_clock::now();
+            if (now - last_entity_list_update >= std::chrono::milliseconds(200))
             {
-                return std::optional<entity>(actual_entity);
+                update_entity_list();
+                last_entity_list_update = now;
             }
-            return std::nullopt;
-        }
 
-        void iterate_nodes(const std::function<void(uintptr_t)>& function)
-        {
-            if (!get_node_info())
-                return;
-            const node_info node_info = *get_node_info();
-            for (size_t i = 0; i < node_info.ENTITY_SIZE; ++i)
-            {
-                uintptr_t addr = node_info.ENTITY_BASE + (i * node_info.ENTITY_STEP);
-                uintptr_t addressNext;
-                do
-                {
-                    addressNext = *reinterpret_cast<uintptr_t*>(addr);
-                    if (addressNext != 1)
-                    {
-                        function(addr);
-                    }
-                    addr = addressNext & 0xFFFFFFFE;
-                } while (addr);
-            }
-        }
-
-        void iterate_entity_list(const std::function<void(entity)>& function)
-        {
-            iterate_nodes([&function](uintptr_t node) {
-                auto entity = get_entity_from_node(node);
-                if (entity.has_value())
-                {
-                    function(entity.value());
-                }
-            });
+            return entity_list;
         }
 
         std::optional<entity> get_closest_entity(const glm::vec3* source_pos)
@@ -79,7 +51,8 @@ namespace rooLick
 
             entity closest_entity(0x0);
             float closest_distance = std::numeric_limits<float>::max();
-            iterate_entity_list([&](entity ent) {
+            for (auto& ent : get_entity_list())
+            {
                 if (ent.get_position())
                 {
                     float distance = glm::distance(*source_pos, *ent.get_position());
@@ -89,7 +62,8 @@ namespace rooLick
                         closest_entity = ent;
                     }
                 }
-            });
+            }
+
             if (closest_entity.address)
             {
                 return std::optional<entity>(closest_entity);
@@ -97,6 +71,42 @@ namespace rooLick
             else
             {
                 return std::nullopt;
+            }
+        }
+
+      private:
+        std::chrono::time_point<std::chrono::steady_clock> last_entity_list_update;
+        std::vector<entity> entity_list;
+        void update_entity_list()
+        {
+            const node_info* info = get_node_info();
+            if (!info)
+                return;
+
+            const size_t size = info->ENTITY_SIZE;
+            const uintptr_t base = info->ENTITY_BASE;
+            const uintptr_t step = info->ENTITY_STEP;
+
+            entity_list.clear();
+            if (entity_list.capacity() < size)
+                entity_list.reserve(size);
+
+            for (size_t i = 0; i < size; ++i)
+            {
+                uintptr_t addr = base + (i * step);
+
+                while (addr)
+                {
+                    uintptr_t addressNext = *reinterpret_cast<uintptr_t*>(addr);
+                    if (addressNext != 1)
+                    {
+                        if (uintptr_t actual_entity = utils::get_address<0xC4, 0x4, 0x0>(addr + 0x10))
+                        {
+                            entity_list.emplace_back(actual_entity);
+                        }
+                    }
+                    addr = addressNext & 0xFFFFFFFE;
+                }
             }
         }
     };
