@@ -3,7 +3,6 @@
 #include <imgui.h>
 #include <reshade.hpp>
 #include <unordered_map>
-#include <vector>
 
 namespace rooLick::components
 {
