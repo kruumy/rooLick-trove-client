@@ -1,8 +1,15 @@
 #pragma once
-#include "esp.hpp"
-#include "input.hpp"
+#include "components/camera_smoothing.hpp"
+#include "components/component.hpp"
+#include "components/debug_menu.hpp"
+#include "components/esp.hpp"
+#include "components/manager.hpp"
+#include "components/movement_speed.hpp"
+#include "components/noclip.hpp"
+#include "components/patches.hpp"
+#include "components/quick_freeze.hpp"
+#include "components/superjump.hpp"
 #include "node_browser.hpp"
-#include "trove.hpp"
 #include <chrono>
 #include <imgui.h>
 #include <reshade.hpp>
@@ -11,144 +18,54 @@ namespace rooLick::client
 {
     inline void init()
     {
-        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_DPAD_UP,
-                                                     []() {
-                                                         trove::get_anti_knockback()->toggle();
-                                                         trove::get_bypass()->toggle();
-                                                         trove::get_infinite_flight()->toggle();
-                                                         trove::get_jump_speed()->toggle();
-                                                         trove::get_fast_water()->toggle();
-                                                         trove::get_camera_smoothing_hook()->enabled()
-                                                             ? trove::get_camera_smoothing_hook()->disable()
-                                                             : trove::get_camera_smoothing_hook()->enable();
-                                                     },
-                                                     input::event_type::on_pressed});
+        components::manager::get<components::esp>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::debug_menu>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
 
-        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
-                                                     []() {
-                                                         if (trove::get_jump_speed()->get_state())
-                                                         {
-                                                             if (trove::get_movement_speed_hook().has_value())
-                                                                 trove::get_movement_speed_hook()->enable();
+        components::manager::get<components::camera_smoothing>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::bypass>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::anti_knockback>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::infinite_flight>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::jump_speed>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::fast_water>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
 
-                                                             if (trove::get_noclip().has_value())
-                                                                 trove::get_noclip()->enable();
+        components::manager::get<components::movement_speed>()->binds[XINPUT_GAMEPAD_B] = {
+            components::component::binding::HOLD, components::component::binding::XINPUT,
+            components::manager::get<components::patches::bypass>()};
 
-                                                             if (trove::get_noclip_camera().has_value())
-                                                                 trove::get_noclip_camera()->enable();
-                                                         }
-                                                     },
-                                                     input::event_type::on_pressed});
-        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_B,
-                                                     []() {
-                                                         if (trove::get_jump_speed()->get_state())
-                                                         {
-                                                             if (trove::get_movement_speed_hook().has_value())
-                                                                 trove::get_movement_speed_hook()->disable();
+        components::manager::get<components::noclip>()->binds[XINPUT_GAMEPAD_B] = {
+            components::component::binding::HOLD, components::component::binding::XINPUT,
+            components::manager::get<components::patches::bypass>()};
+        components::manager::get<components::patches::noclip_camera>()->binds[XINPUT_GAMEPAD_B] = {
+            components::component::binding::HOLD, components::component::binding::XINPUT,
+            components::manager::get<components::patches::bypass>()};
+        components::manager::get<components::quick_freeze>()->binds[XINPUT_GAMEPAD_B] = {
+            components::component::binding::INVERT_HOLD, components::component::binding::XINPUT,
+            components::manager::get<components::patches::bypass>()};
 
-                                                             if (trove::get_noclip().has_value())
-                                                                 trove::get_noclip()->disable();
-
-                                                             if (trove::get_player() &&
-                                                                 trove::get_player()->get_velocity())
-                                                             {
-                                                                 trove::get_player()->get_velocity()->x = 0.0f;
-                                                                 trove::get_player()->get_velocity()->y = 0.0f;
-                                                                 trove::get_player()->get_velocity()->z = 0.0f;
-                                                             }
-                                                             if (trove::get_noclip_camera().has_value())
-                                                                 trove::get_noclip_camera()->disable();
-                                                         }
-                                                     },
-                                                     input::event_type::on_released});
-
-        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_X,
-                                                     []() {
-                                                         if (trove::get_jump_speed()->get_state())
-                                                         {
-                                                             trove::get_movement_speed_hook()->enable();
-                                                         }
-                                                     },
-                                                     input::event_type::on_pressed});
-        input::gamepad.emplace_back<input::binding>(
-            {XINPUT_GAMEPAD_X, []() { trove::get_movement_speed_hook()->disable(); }, input::event_type::on_released});
-
-        input::gamepad.emplace_back<input::binding>({XINPUT_GAMEPAD_LEFT_THUMB,
-                                                     []() {
-                                                         if (trove::get_jump_speed()->get_state())
-                                                         {
-                                                             trove::get_player()->get_velocity()->y = 33.0f;
-                                                         }
-                                                     },
-                                                     input::event_type::on_pressed});
-
-        reshade::register_event<reshade::addon_event::reshade_overlay>([](reshade::api::effect_runtime* runtime) {
-            // input::poll_keyboard();
-            // input::poll_mouse();
-            input::poll_gamepad();
-        });
-        reshade::log::message(reshade::log::level::debug, "Binds loaded!");
+        components::manager::get<components::movement_speed>()->binds[XINPUT_GAMEPAD_X] = {
+            components::component::binding::HOLD, components::component::binding::XINPUT,
+            components::manager::get<components::patches::bypass>()};
+        components::manager::get<components::superjump>()->binds[XINPUT_GAMEPAD_LEFT_THUMB] = {
+            components::component::binding::HOLD, components::component::binding::XINPUT,
+            components::manager::get<components::patches::bypass>()};
 
         reshade::register_overlay("OSD", [](reshade::api::effect_runtime* runtime) {
             auto start = std::chrono::high_resolution_clock::now();
-            if (trove::get_player().has_value())
-            {
-                ImGui::Text("Player* = 0x%X", trove::get_player()->address);
-                if (trove::get_player()->get_name())
-                {
-                    ImGui::Text("Player->name = %s", trove::get_player()->get_name());
-                }
-                if (trove::get_player()->get_health())
-                {
-                    ImGui::Text("Player->health = %f", *trove::get_player()->get_health());
-                }
-                if (trove::get_player()->get_energy_percent())
-                {
-                    ImGui::Text("Player->energy = %f", *trove::get_player()->get_energy_percent());
-                }
-                if (trove::get_player()->get_velocity())
-                {
-                    ImGui::Text("Player->velocity = {%f, %f, %f}", trove::get_player()->get_velocity()->x,
-                                trove::get_player()->get_velocity()->y, trove::get_player()->get_velocity()->z);
-                }
-                if (trove::get_player()->get_position())
-                {
-                    ImGui::Text("Player->position = {%f, %f, %f}", trove::get_player()->get_position()->x,
-                                trove::get_player()->get_position()->y, trove::get_player()->get_position()->z);
-                }
-                if (trove::get_player()->get_camera_v() && trove::get_player()->get_camera_h())
-                {
-                    ImGui::Text("Player->camera_look = {%f, %f}", *trove::get_player()->get_camera_v(),
-                                *trove::get_player()->get_camera_h());
-                }
-                if (trove::get_player()->get_camera_position_offset())
-                {
-                    ImGui::Text("Player->camera_position = {%f, %f, %f}",
-                                trove::get_player()->get_camera_position_offset()->x,
-                                trove::get_player()->get_camera_position_offset()->y,
-                                trove::get_player()->get_camera_position_offset()->z);
-                }
-            }
-            if (trove::get_world().has_value())
-            {
 
-                ImGui::Text("World* = 0x%X", trove::get_world()->address);
-                if (trove::get_world()->get_player_count())
-                {
-                    ImGui::Text("World->player_count = %d", *trove::get_world()->get_player_count());
-                }
+            components::manager::render_all(runtime);
 
-                uint32_t screen_width = 0x0;
-                uint32_t screen_height = 0x0;
-                runtime->get_screenshot_width_and_height(&screen_width, &screen_height);
-                esp::draw(screen_width, screen_height);
-
-                auto end = std::chrono::high_resolution_clock::now();
-                double ms = std::chrono::duration<double, std::milli>(end - start).count();
-
-                ImGui::Separator();
-                ImGui::Text("OSD render time: %.3f ms", ms);
-            }
+            double ms =
+                std::chrono::duration<double, std::milli>(std::chrono::high_resolution_clock::now() - start).count();
+            ImGui::Separator();
+            ImGui::Text("Components render time: %.3f ms", ms);
         });
 
         reshade::register_overlay(nullptr, [](reshade::api::effect_runtime* runtime) {
