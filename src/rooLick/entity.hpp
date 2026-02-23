@@ -34,7 +34,10 @@ namespace rooLick
         inline bool is_chest() const
         {
             const char* name = get_name();
-            return name && std::string_view(name).starts_with("chest_quest");
+            if (!name)
+                return false;
+            const std::string_view name_view = std::string_view(name);
+            return name_view.starts_with("gameplay/chest_quest") && !name_view.contains("rune");
         }
         inline bool is_skull() const
         {

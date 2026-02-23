@@ -1,5 +1,6 @@
 #pragma once
 #include "components/camera_smoothing.hpp"
+#include "components/chest_radar.hpp"
 #include "components/component.hpp"
 #include "components/debug_menu.hpp"
 #include "components/esp.hpp"
@@ -21,6 +22,9 @@ namespace rooLick::client
         components::manager::get<components::esp>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
         components::manager::get<components::debug_menu>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+
+        components::manager::get<components::chest_radar>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
 
         components::manager::get<components::camera_smoothing>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {

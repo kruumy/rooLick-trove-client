@@ -3,6 +3,8 @@
 #include "external_object.hpp"
 #include "utils.hpp"
 #include <chrono>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/norm.hpp>
 #include <optional>
 #include <processthreadsapi.h>
 #include <vector>
@@ -44,34 +46,44 @@ namespace rooLick
             return entity_list;
         }
 
-        std::optional<entity> get_closest_entity(const glm::vec3* source_pos)
+        template <float MaxDistance = std::numeric_limits<float>::infinity(), typename Predicate = std::nullptr_t>
+            requires(std::same_as<std::decay_t<Predicate>, std::nullptr_t> || std::invocable<Predicate, const entity&>)
+        [[nodiscard]]
+        std::optional<entity> get_closest_entity(const glm::vec3* source_pos, Predicate&& filter = nullptr)
         {
-            if (!source_pos)
+            if (!source_pos || MaxDistance <= 0.f)
                 return std::nullopt;
 
-            entity closest_entity(0x0);
-            float closest_distance = std::numeric_limits<float>::max();
+            constexpr float max_distance_sq = MaxDistance * MaxDistance;
+
+            entity* closest = nullptr;
+            float closest_distance_sq = max_distance_sq;
+
             for (auto& ent : get_entity_list())
             {
-                if (ent.get_position())
+                const auto* pos = ent.get_position();
+                if (!pos)
+                    continue;
+
+                if constexpr (!std::same_as<std::decay_t<Predicate>, std::nullptr_t>)
                 {
-                    float distance = glm::distance(*source_pos, *ent.get_position());
-                    if (distance < closest_distance)
-                    {
-                        closest_distance = distance;
-                        closest_entity = ent;
-                    }
+                    if (!std::invoke(filter, ent))
+                        continue;
+                }
+
+                const float distance_sq = glm::distance2(*source_pos, *pos);
+
+                if (distance_sq < closest_distance_sq)
+                {
+                    closest_distance_sq = distance_sq;
+                    closest = &ent;
                 }
             }
 
-            if (closest_entity.address)
-            {
-                return std::optional<entity>(closest_entity);
-            }
-            else
-            {
-                return std::nullopt;
-            }
+            if (closest)
+                return *closest;
+
+            return std::nullopt;
         }
 
       private:
