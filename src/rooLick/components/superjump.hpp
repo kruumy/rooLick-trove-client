@@ -10,7 +10,10 @@ namespace rooLick::components
     {
         void on_action() override
         {
-            trove::get_player()->get_velocity()->y = 33.0f;
+            if (trove::get_player() && trove::get_player()->get_velocity())
+            {
+                trove::get_player()->get_velocity()->y = 33.0f;
+            }
         }
     };
 } // namespace rooLick::components
