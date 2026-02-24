@@ -39,6 +39,13 @@ namespace rooLick::client
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
         components::manager::get<components::patches::fast_water>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::extended_map>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+
+        components::manager::get<components::patches::anti_afk>()->binds[XINPUT_GAMEPAD_DPAD_DOWN] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::auto_attack>()->binds[XINPUT_GAMEPAD_DPAD_DOWN] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
 
         components::manager::get<components::movement_speed>()->binds[XINPUT_GAMEPAD_B] = {
             components::component::binding::HOLD, components::component::binding::XINPUT,

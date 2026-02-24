@@ -24,4 +24,16 @@ namespace rooLick::components::patches
     class fast_water final : public patch_component<"B9 02 00 00 00 ?? ?? ?? 3B B7", 5, 0x90, 0x90, 0x90>
     {
     };
+    class anti_afk final
+        : public patch_component<"55 8B EC 83 E4 F8 D9 EE 83 EC 58", 0, 0xC3> // TODO double check this works
+    {
+    };
+    class auto_attack final : public patch_component<"DF F1 DD D8 72 1F", 0, 0xDF, 0xD0>
+    {
+    };
+    class extended_map final
+        : public patch_component<
+              "77 ?? B8 ?? ?? ?? ?? F3 0F 10 08 F3 0F 11 89 ?? ?? ?? ?? 8B 89 D0 00 00 00 85 C9 74 ??", 0, 0xEB>
+    {
+    };
 } // namespace rooLick::components::patches
