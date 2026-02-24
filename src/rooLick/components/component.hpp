@@ -11,11 +11,13 @@ namespace rooLick::components
       public:
         void enable()
         {
-            enabled = on_enable();
+            if (!enabled && on_enable())
+                enabled = true;
         }
         void disable()
         {
-            enabled = !on_disable();
+            if (enabled && on_disable())
+                enabled = false;
         }
         void toggle()
         {
