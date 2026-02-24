@@ -2,7 +2,7 @@
 
 #include "../trove.hpp"
 #include "component.hpp"
-
+#include "manager.hpp"
 namespace rooLick::components
 {
     class debug_menu final : public component
@@ -53,6 +53,14 @@ namespace rooLick::components
                 if (trove::get_world()->get_player_count())
                 {
                     ImGui::Text("World->player_count = %d", *trove::get_world()->get_player_count());
+                }
+            }
+            ImGui::Text("Enabled Components: ");
+            for (auto& [type, comp] : manager::registry())
+            {
+                if (comp && comp->get_enabled())
+                {
+                    ImGui::Text("%s", type.name());
                 }
             }
         }
