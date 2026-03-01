@@ -37,6 +37,10 @@ namespace rooLick::node_browser
                 const auto pos = ent.get_position();
                 ImGui::Text("Entity Position: {%f, %f, %f}", pos->x, pos->y, pos->z);
             }
+            if (ent.get_scale())
+            {
+                ImGui::Text("Entity Scale: %f", *ent.get_scale());
+            }
             if (ent.get_level())
             {
                 ImGui::Text("Entity Level: %d", *ent.get_level());

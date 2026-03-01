@@ -18,6 +18,13 @@ namespace rooLick
         {
             return reinterpret_cast<glm::vec3*>(utils::get_address<0xC4, 0x4, 0x80>(address + 0x58));
         }
+        inline float* get_scale() const
+        {
+            glm::vec3* pos = get_position();
+            if (!pos)
+                return nullptr;
+            return reinterpret_cast<float*>(reinterpret_cast<uintptr_t>(pos) + 0x74);
+        }
         inline const char* get_name() const
         {
             return reinterpret_cast<const char*>(utils::get_address<0x64, 0x0>(address + 0x58));
@@ -31,6 +38,35 @@ namespace rooLick
             return reinterpret_cast<double*>(utils::get_address<0xC4, 0x84, 0x80>(address + 0x58));
         }
 
+        inline bool is_boss() const
+        {
+            float* scale_ptr = get_scale();
+            uint32_t* level_ptr = get_level();
+            const char* name_ptr = get_name();
+            if (!scale_ptr || !level_ptr || !name_ptr)
+                return false;
+
+            float scale = *scale_ptr;
+            uint32_t level = *level_ptr;
+            std::string_view name(name_ptr);
+            if (level < 4 || !name.starts_with("npc"))
+                return false;
+            if (name.contains("boss"))
+                return true;
+
+            if (scale == 1.0f || scale == 0.98f || scale == 2.0f)
+                return false;
+
+            if (name.starts_with("npc/depths/floateye_depths_water") && scale == 0.75f)
+                return false;
+            if (name.starts_with("npc/depths/fish_wanderer_02") && scale == 0.90f)
+                return false;
+
+            if (scale == 0.75f || (0.90f < scale && scale <= 10.0f))
+                return true;
+
+            return false;
+        }
         inline bool is_chest() const
         {
             const char* name = get_name();
