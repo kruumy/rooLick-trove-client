@@ -49,17 +49,18 @@ namespace rooLick
             float scale = *scale_ptr;
             uint32_t level = *level_ptr;
             std::string_view name(name_ptr);
+            if (name.contains("boss") || scale == 1.462500f)
+                return true;
             if (level < 4 || !name.starts_with("npc"))
                 return false;
-            if (name.contains("boss"))
-                return true;
 
-            if (scale == 1.0f || scale == 0.98f || scale == 2.0f)
+            if (scale == 1.0f || scale == 0.98f || scale == 0.975f || scale == 2.0f)
                 return false;
 
             if (name.starts_with("npc/depths/floateye_depths_water") && scale == 0.75f)
                 return false;
-            if (name.starts_with("npc/depths/fish_wanderer_02") && scale == 0.90f)
+            if (name.starts_with("npc/depths/fish_wanderer_02") ||
+                name.starts_with("npc/depths/blastflower_depths_fire"))
                 return false;
 
             if (scale == 0.75f || (0.90f < scale && scale <= 10.0f))
