@@ -1,4 +1,5 @@
 #pragma once
+#include "components/boss_radar.hpp"
 #include "components/camera_smoothing.hpp"
 #include "components/chest_radar.hpp"
 #include "components/component.hpp"
@@ -26,6 +27,8 @@ namespace rooLick::client
 
         components::manager::get<components::chest_radar>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::boss_radar>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
 
         components::manager::get<components::camera_smoothing>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
@@ -41,6 +44,8 @@ namespace rooLick::client
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
         components::manager::get<components::patches::extended_map>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
+        components::manager::get<components::patches::noclip_camera>()->binds[XINPUT_GAMEPAD_DPAD_UP] = {
+            components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
 
         components::manager::get<components::patches::anti_afk>()->binds[XINPUT_GAMEPAD_DPAD_DOWN] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
@@ -54,9 +59,7 @@ namespace rooLick::client
         components::manager::get<components::noclip>()->binds[XINPUT_GAMEPAD_B] = {
             components::component::binding::HOLD, components::component::binding::XINPUT,
             components::manager::get<components::patches::bypass>()};
-        components::manager::get<components::patches::noclip_camera>()->binds[XINPUT_GAMEPAD_B] = {
-            components::component::binding::HOLD, components::component::binding::XINPUT,
-            components::manager::get<components::patches::bypass>()};
+
         components::manager::get<components::quick_freeze>()->binds[XINPUT_GAMEPAD_B] = {
             components::component::binding::INVERT_HOLD, components::component::binding::XINPUT,
             components::manager::get<components::patches::bypass>()};
