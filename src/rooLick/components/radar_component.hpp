@@ -20,7 +20,7 @@ namespace rooLick::components
                 trove::get_world()->get_closest_entity<5.0f>(trove::get_player()->get_position(), [](const entity& e) {
                     for (auto& comp : radar_components)
                     {
-                        if (comp && comp->filter(e))
+                        if (comp->filter(e))
                             return true;
                     }
                     return false;
@@ -48,6 +48,7 @@ namespace rooLick::components
         {
             radar_components.emplace_back(this);
         }
+        // TODO implement deconstructor to remove from components
         virtual bool filter(const entity& e) = 0;
     };
 
