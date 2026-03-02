@@ -1,6 +1,5 @@
 #pragma once
 
-#include "../entity.hpp"
 #include "../trove.hpp"
 #include "safetyhook.hpp"
 #include "safetyhook/mid_hook.hpp"
