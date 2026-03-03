@@ -26,6 +26,7 @@ namespace rooLick
       protected:
         template <class T, uintptr_t first_offset, uintptr_t... offsets> T get_address_cached() const
         {
+            // TODO rework
             constexpr size_t key = make_key<first_offset, offsets...>();
 
             auto it = m_cache.find(key);

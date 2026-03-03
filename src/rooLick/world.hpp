@@ -1,12 +1,14 @@
 #pragma once
 #include "entity.hpp"
 #include "external_object.hpp"
+#include "imgui.h"
 #include "utils.hpp"
-#include <chrono>
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/norm.hpp>
+#include <imgui.h>
 #include <optional>
 #include <processthreadsapi.h>
+#include <reshade.hpp>
 #include <unordered_set>
 #include <vector>
 
@@ -37,15 +39,12 @@ namespace rooLick
 
         inline std::vector<entity>& get_entity_list()
         {
-            // TODO maybe rework this to cache by frame count instead, UB when entity is destroyed in game yet our
-            // entity object still lives in the 100 ms gap
-            auto now = std::chrono::steady_clock::now();
-            if (now - last_entity_list_update >= std::chrono::milliseconds(100))
+            int current_frame = ImGui::GetFrameCount();
+            if (current_frame != last_entity_list_frame_count)
             {
                 update_entity_list();
-                last_entity_list_update = now;
+                last_entity_list_frame_count = current_frame;
             }
-
             return entity_list;
         }
 
@@ -90,8 +89,10 @@ namespace rooLick
         }
 
       private:
-        std::chrono::time_point<std::chrono::steady_clock> last_entity_list_update;
+        int last_entity_list_frame_count = 0;
+        std::unordered_set<uintptr_t> m_current_entities;
         std::vector<entity> entity_list;
+
         void update_entity_list()
         {
             const node_info* info = get_node_info();
@@ -102,39 +103,34 @@ namespace rooLick
             const uintptr_t base = info->ENTITY_BASE;
             const uintptr_t step = info->ENTITY_STEP;
 
-            std::unordered_set<uintptr_t> current_entities;
-            current_entities.reserve(size);
+            m_current_entities.clear();
 
             for (size_t i = 0; i < size; ++i)
             {
-                uintptr_t addr = base + (i * step);
+                uintptr_t addr = base + i * step;
 
                 while (addr)
                 {
-                    uintptr_t addressNext = *reinterpret_cast<uintptr_t*>(addr);
-                    if (addressNext != 1)
+                    const uintptr_t next = *reinterpret_cast<const uintptr_t*>(addr);
+                    if (next != 1)
                     {
-                        if (uintptr_t actual_entity = utils::get_address<0xC4, 0x4, 0x0>(addr + 0x10))
+                        if (uintptr_t actual = utils::get_address<0xC4, 0x4, 0x0>(addr + 0x10))
                         {
-                            current_entities.insert(actual_entity);
+                            m_current_entities.insert(actual);
                         }
                     }
-
-                    addr = addressNext & 0xFFFFFFFE;
+                    addr = next & 0xFFFFFFFE;
                 }
             }
 
-            std::erase_if(entity_list, [&](const entity& ent) { return !current_entities.contains(ent.address); });
+            auto new_end = std::remove_if(entity_list.begin(), entity_list.end(), [&](const entity& ent) {
+                return !m_current_entities.erase(ent.address); // erase returns true if it existed
+            });
 
-            for (uintptr_t addr : current_entities)
+            entity_list.erase(new_end, entity_list.end());
+            for (uintptr_t addr : m_current_entities)
             {
-                auto it = std::find_if(entity_list.begin(), entity_list.end(),
-                                       [&](const entity& ent) { return ent.address == addr; });
-
-                if (it == entity_list.end())
-                {
-                    entity_list.emplace_back(addr);
-                }
+                entity_list.emplace_back(addr);
             }
         }
     };
