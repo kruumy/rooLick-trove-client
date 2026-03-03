@@ -7,6 +7,7 @@
 #include <glm/gtx/norm.hpp>
 #include <optional>
 #include <processthreadsapi.h>
+#include <unordered_set>
 #include <vector>
 
 namespace rooLick
@@ -36,8 +37,10 @@ namespace rooLick
 
         inline std::vector<entity>& get_entity_list()
         {
+            // TODO maybe rework this to cache by frame count instead, UB when entity is destroyed in game yet our
+            // entity object still lives in the 100 ms gap
             auto now = std::chrono::steady_clock::now();
-            if (now - last_entity_list_update >= std::chrono::milliseconds(200))
+            if (now - last_entity_list_update >= std::chrono::milliseconds(100))
             {
                 update_entity_list();
                 last_entity_list_update = now;
@@ -47,7 +50,7 @@ namespace rooLick
         }
 
         template <float MaxDistance = std::numeric_limits<float>::infinity(), typename Predicate = std::nullptr_t>
-            requires(std::same_as<std::decay_t<Predicate>, std::nullptr_t> || std::invocable<Predicate, const entity&>)
+            requires(std::same_as<std::decay_t<Predicate>, std::nullptr_t> || std::invocable<Predicate, entity&>)
         [[nodiscard]]
         std::optional<entity> get_closest_entity(const glm::vec3* source_pos, Predicate&& filter = nullptr)
         {
@@ -99,9 +102,8 @@ namespace rooLick
             const uintptr_t base = info->ENTITY_BASE;
             const uintptr_t step = info->ENTITY_STEP;
 
-            entity_list.clear();
-            if (entity_list.capacity() < size)
-                entity_list.reserve(size);
+            std::unordered_set<uintptr_t> current_entities;
+            current_entities.reserve(size);
 
             for (size_t i = 0; i < size; ++i)
             {
@@ -114,10 +116,24 @@ namespace rooLick
                     {
                         if (uintptr_t actual_entity = utils::get_address<0xC4, 0x4, 0x0>(addr + 0x10))
                         {
-                            entity_list.emplace_back(actual_entity);
+                            current_entities.insert(actual_entity);
                         }
                     }
+
                     addr = addressNext & 0xFFFFFFFE;
+                }
+            }
+
+            std::erase_if(entity_list, [&](const entity& ent) { return !current_entities.contains(ent.address); });
+
+            for (uintptr_t addr : current_entities)
+            {
+                auto it = std::find_if(entity_list.begin(), entity_list.end(),
+                                       [&](const entity& ent) { return ent.address == addr; });
+
+                if (it == entity_list.end())
+                {
+                    entity_list.emplace_back(addr);
                 }
             }
         }

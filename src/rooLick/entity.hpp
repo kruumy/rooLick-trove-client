@@ -1,6 +1,5 @@
 #pragma once
 #include "external_object.hpp"
-#include "utils.hpp"
 #include <cstdint>
 #include <glm/vec3.hpp>
 #include <string_view>
@@ -16,7 +15,7 @@ namespace rooLick
 
         inline glm::vec3* get_position() const
         {
-            return reinterpret_cast<glm::vec3*>(utils::get_address<0xC4, 0x4, 0x80>(address + 0x58));
+            return get_address_cached<glm::vec3*, 0x58, 0xC4, 0x4, 0x80>();
         }
         inline float* get_scale() const
         {
@@ -27,15 +26,15 @@ namespace rooLick
         }
         inline const char* get_name() const
         {
-            return reinterpret_cast<const char*>(utils::get_address<0x64, 0x0>(address + 0x58));
+            return get_address_cached<const char*, 0x58, 0x64, 0x0>();
         }
         inline uint32_t* get_level() const
         {
-            return reinterpret_cast<uint32_t*>(utils::get_address<0xC4, 0x54, 0x120>(address + 0x58));
+            return get_address_cached<uint32_t*, 0x58, 0xC4, 0x54, 0x120>();
         }
         inline double* get_health() const
         {
-            return reinterpret_cast<double*>(utils::get_address<0xC4, 0x84, 0x80>(address + 0x58));
+            return get_address_cached<double*, 0x58, 0xC4, 0x84, 0x80>();
         }
 
         inline bool is_boss() const
@@ -59,7 +58,7 @@ namespace rooLick
 
             if (name.starts_with("npc/depths/floateye_depths_water") && scale == 0.75f)
                 return false;
-            if (name.starts_with("npc/depths/fish_wanderer_02") ||
+            if (name.starts_with("npc/depths/fish_wanderer_0") ||
                 name.starts_with("npc/depths/blastflower_depths_fire"))
                 return false;
 
