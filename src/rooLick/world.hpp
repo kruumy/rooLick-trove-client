@@ -95,6 +95,7 @@ namespace rooLick
 
         void update_entity_list()
         {
+            // TODO use unordered_map for entity list instead have node ptr as the key
             const node_info* info = get_node_info();
             if (!info)
                 return;

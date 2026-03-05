@@ -37,6 +37,13 @@ namespace rooLick
             return get_address_cached<double*, 0x58, 0xC4, 0x84, 0x80>();
         }
 
+        // TODO seperate this into flag system, and have is_flags and get_flags
+        inline bool is_npc() const
+        {
+            const char* name_ptr = get_name();
+            return name_ptr && std::string_view(name_ptr).starts_with("npc");
+        }
+
         inline bool is_boss() const
         {
             float* scale_ptr = get_scale();
@@ -48,9 +55,14 @@ namespace rooLick
             float scale = *scale_ptr;
             uint32_t level = *level_ptr;
             std::string_view name(name_ptr);
+
+            if (!name.starts_with("npc"))
+                return false;
+
             if (name.contains("boss") || scale == 1.462500f)
                 return true;
-            if (level < 4 || !name.starts_with("npc"))
+
+            if (level < 4)
                 return false;
 
             if (scale == 1.0f || scale == 0.98f || scale == 0.975f || scale == 2.0f)
