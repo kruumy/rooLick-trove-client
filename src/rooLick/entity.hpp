@@ -56,7 +56,7 @@ namespace rooLick
             uint32_t level = *level_ptr;
             std::string_view name(name_ptr);
 
-            if (!name.starts_with("npc"))
+            if (!name.starts_with("npc") || name.starts_with("npc/delve"))
                 return false;
 
             if (name.contains("boss") || scale == 1.462500f)

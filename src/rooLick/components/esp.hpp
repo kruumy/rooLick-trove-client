@@ -39,7 +39,7 @@ namespace rooLick::components
                     else if (ent.is_boss())
                         drawList->AddCircleFilled(ImVec2(screen.x, screen.y), 15.0f, ImColor(255, 0, 0));
                     else if (ent.is_npc())
-                        drawList->AddCircleFilled(ImVec2(screen.x, screen.y), 5.0f, ImColor(255, 255, 255));
+                        drawList->AddCircleFilled(ImVec2(screen.x, screen.y), 3.333f, ImColor(255, 255, 255));
 
                     const char* name = ent.get_name();
                     if (name != nullptr)
