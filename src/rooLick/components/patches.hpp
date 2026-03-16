@@ -10,6 +10,7 @@ namespace rooLick::components::patches
     class jump_speed final
         : public patch_component<"0F 28 05 ?? ?? ?? ?? ?? 29 40 40", 0, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90>
     {
+        // EAX and XMM5 might be entity position
     };
     class noclip_camera final : public patch_component<"0F 29 01 C7 41 34 00 00 00 00 0F", 0, 0x90, 0x90, 0x90>
     {
