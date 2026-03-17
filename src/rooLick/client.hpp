@@ -1,4 +1,5 @@
 #pragma once
+#include "components/auto_pot.hpp"
 #include "components/boss_radar.hpp"
 #include "components/camera_smoothing.hpp"
 #include "components/chest_radar.hpp"
@@ -49,7 +50,7 @@ namespace rooLick::client
 
         components::manager::get<components::patches::anti_afk>()->binds[XINPUT_GAMEPAD_DPAD_DOWN] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
-        components::manager::get<components::patches::auto_attack>()->binds[XINPUT_GAMEPAD_DPAD_DOWN] = {
+        components::manager::get<components::auto_pot>()->binds[XINPUT_GAMEPAD_DPAD_DOWN] = {
             components::component::binding::TOGGLE, components::component::binding::XINPUT, nullptr};
 
         components::manager::get<components::movement_speed>()->binds[XINPUT_GAMEPAD_B] = {
