@@ -20,7 +20,11 @@ namespace rooLick::components
             if (eip_address && trove::get_player() && trove::get_player()->get_position())
             {
                 if (glm::distance(glm::vec3(ctx.xmm5.f32[0], ctx.xmm5.f32[1], ctx.xmm5.f32[2]),
-                                  *trove::get_player()->get_position()) <= 3.0f)
+                                  *trove::get_player()->get_position()) <=
+                    3.0f) // TODO find better way to detect player, this doesnt work on low fps i think.
+                          // one possible solution might be to save some indentifier of this interation in the hook so
+                          // we dont need to check position distances for each hitbox
+
                 {
                     ctx.eip = eip_address;
                 }
